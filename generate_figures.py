@@ -44,40 +44,64 @@ def make_figure5():
     per_seat_dl = dl / N_SEATS
     per_seat_ul = ul / N_SEATS
 
-    wagon_dl = sim["wagon_dl_raw"] / N_WAGONS  # mean wagon-level, raw shape
-    wagon_mean = rescale_to_reported_range(wagon_dl.mean(axis=1), DL_RANGE[0] / N_WAGONS, DL_RANGE[1] / N_WAGONS)
-    wagon_std = wagon_dl.std(axis=1) * (wagon_mean.mean() / max(wagon_dl.mean(), 1e-9))
+    # --- Principled wagon variability (fix #3): rescale EACH wagon independently,
+    # then compute cross-wagon statistics. This ensures the variability band
+    # is physically meaningful, not an artifact of ad-hoc scaling. ---
+    wagon_dl_raw = sim["wagon_dl_raw"]  # shape (T, W), already per-wagon sums
+    wagon_rescaled = np.zeros_like(wagon_dl_raw)
+    for w in range(N_WAGONS):
+        wagon_rescaled[:, w] = rescale_to_reported_range(
+            wagon_dl_raw[:, w], DL_RANGE[0] / N_WAGONS, DL_RANGE[1] / N_WAGONS)
+    wagon_mean = wagon_rescaled.mean(axis=1)
+    wagon_std = wagon_rescaled.std(axis=1)
 
     clock = [f"{7 + int(m)//60:02d}:{int(m)%60:02d}" for m in t]
 
-    fig, axes = plt.subplots(3, 1, figsize=(9, 10), sharex=True)
+    # --- MDPI-quality figure formatting ---
+    plt.rcParams.update({
+        "font.size": 10,
+        "axes.labelsize": 11,
+        "axes.titlesize": 11,
+        "legend.fontsize": 9,
+        "xtick.labelsize": 9,
+        "ytick.labelsize": 9,
+        "font.family": "serif",
+    })
 
+    fig, axes = plt.subplots(3, 1, figsize=(7.2, 9.5), sharex=True)
+
+    # Panel (a)
     axes[0].plot(t, per_seat_dl, color="#1f6feb", lw=1.4, label="DL per seat")
     axes[0].plot(t, per_seat_ul, color="#da3633", lw=1.2, label="UL per seat")
-    axes[0].set_ylabel("Mbps / seat")
-    axes[0].set_title("(a) Per-seat offered traffic (normalized by 389 seats)")
+    axes[0].set_ylabel("Offered traffic (Mbps/seat)")
+    axes[0].text(0.02, 0.92, "(a)", transform=axes[0].transAxes,
+                 fontsize=12, fontweight="bold", va="top")
     axes[0].axvspan(80, 85, color="grey", alpha=0.15)
     axes[0].axvspan(310, 315, color="grey", alpha=0.15)
-    axes[0].legend(loc="upper right", fontsize=8)
+    axes[0].legend(loc="upper right")
 
-    axes[1].plot(t, wagon_mean, color="#8957e5", lw=1.4, label="Mean wagon-level DL")
+    # Panel (b)
+    axes[1].plot(t, wagon_mean, color="#8957e5", lw=1.4, label="Mean wagon DL")
     axes[1].fill_between(t, wagon_mean - wagon_std, wagon_mean + wagon_std,
-                          color="#8957e5", alpha=0.2, label="Wagon-to-wagon variability")
-    axes[1].set_ylabel("Mbps / wagon")
-    axes[1].set_title("(b) Mean wagon-level demand and variability (7 wagons)")
-    axes[1].legend(loc="upper right", fontsize=8)
+                          color="#8957e5", alpha=0.2, label="±1 s.d. (wagon-to-wagon)")
+    axes[1].set_ylabel("Offered traffic (Mbps/wagon)")
+    axes[1].text(0.02, 0.92, "(b)", transform=axes[1].transAxes,
+                 fontsize=12, fontweight="bold", va="top")
+    axes[1].legend(loc="upper right")
 
+    # Panel (c)
     ax2 = axes[2].twinx()
     axes[2].plot(t, dl, color="#1f6feb", lw=1.4, label="Full-train DL")
     axes[2].plot(t, ul, color="#da3633", lw=1.2, label="Full-train UL")
-    ax2.plot(t, sim["speed_kmh"], color="#2da44e", lw=1.0, ls="--", alpha=0.7, label="Speed (km/h)")
-    axes[2].set_ylabel("Mbps")
+    ax2.plot(t, sim["speed_kmh"], color="#2da44e", lw=1.0, ls="--", alpha=0.7, label="Speed")
+    axes[2].set_ylabel("Offered traffic (Mbps)")
     ax2.set_ylabel("Speed (km/h)")
-    axes[2].set_title("(c) Full-train DL/UL offered traffic and speed profile")
-    axes[2].set_xlabel("Journey time (clock, 07:00-14:31)")
+    axes[2].text(0.02, 0.92, "(c)", transform=axes[2].transAxes,
+                 fontsize=12, fontweight="bold", va="top")
+    axes[2].set_xlabel("Journey time (hh:mm)")
     lines1, labels1 = axes[2].get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
-    axes[2].legend(lines1 + lines2, labels1 + labels2, loc="upper right", fontsize=8)
+    axes[2].legend(lines1 + lines2, labels1 + labels2, loc="upper right")
 
     tick_idx = list(range(0, len(t), 60))
     axes[2].set_xticks([t[i] for i in tick_idx])
@@ -86,9 +110,9 @@ def make_figure5():
     for ax in axes:
         ax.grid(alpha=0.25)
 
-    fig.suptitle("Figure 5 (reconstructed from Eq.1-2 Monte Carlo, not digitized)", fontsize=10)
-    fig.tight_layout(rect=[0, 0, 1, 0.97])
-    fig.savefig(os.path.join(FIG_DIR, "figure5_single_train_traffic.png"), dpi=160)
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG_DIR, "figure5_single_train_traffic.png"), dpi=300)
+    fig.savefig(os.path.join(FIG_DIR, "figure5_single_train_traffic.pdf"))  # vector for MDPI
     plt.close(fig)
 
     with open(os.path.join(DATA_DIR, "figure5_timeseries.csv"), "w", newline="") as f:

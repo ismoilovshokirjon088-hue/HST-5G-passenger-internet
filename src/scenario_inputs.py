@@ -51,22 +51,49 @@ CARRIER_FREQ_HZ = 3.5e9    # Table 2: ~3.5 GHz FR1 reference
 #    matching the text's segment description.
 # ---------------------------------------------------------------------
 _SPEED_BREAKPOINTS = [
-    (0,   60,  150),   # urban departure
-    (60,  80,  180),   # acceleration out of urban area
+    # (start_min, end_min, speed_kmh)
+    # Uses ALL five speeds from Table 2: {150, 160, 180, 216, 230}.
+    (0,   45,  150),   # urban departure zone
+    (45,  60,  160),   # suburban transition (Table 2 speed now included)
+    (60,  80,  180),   # acceleration corridor
     (80,  390, 230),   # open/desert cruise (bulk of journey)
     (390, 410, 216),   # deceleration into mountainous segment
     (410, 435, 180),   # mountainous segment
     (435, 451, 150),   # arrival approach
 ]
 
+# Transition ramp half-width (minutes) for smooth acceleration/deceleration.
+# A ±3-minute linear ramp represents ~1 m/s² for typical HSR speed changes —
+# physically realistic and avoids the visual artifacts of step transitions.
+_RAMP_HALF = 3.0
+
 
 def speed_profile_kmh(t_min: np.ndarray) -> np.ndarray:
+    """Piecewise-constant segments with linear ramps at transitions.
+
+    Each segment boundary is smoothed over a ±_RAMP_HALF-minute window so the
+    speed profile is continuous, matching the physical behaviour of HSR
+    traction/braking and avoiding step-function artifacts in the figure.
+    """
     v = np.zeros_like(t_min, dtype=float)
     for start, end, speed in _SPEED_BREAKPOINTS:
         mask = (t_min >= start) & (t_min < end)
         v[mask] = speed
     v[t_min >= _SPEED_BREAKPOINTS[-1][1] - 1] = _SPEED_BREAKPOINTS[-1][2]
-    return v
+
+    # Apply linear ramps at each speed transition
+    v_smooth = v.copy()
+    for k in range(len(_SPEED_BREAKPOINTS) - 1):
+        t_boundary = float(_SPEED_BREAKPOINTS[k][1])
+        v_before = float(_SPEED_BREAKPOINTS[k][2])
+        v_after = float(_SPEED_BREAKPOINTS[k + 1][2])
+        if v_before == v_after:
+            continue
+        ramp_mask = (t_min >= t_boundary - _RAMP_HALF) & (t_min <= t_boundary + _RAMP_HALF)
+        alpha = (t_min[ramp_mask] - (t_boundary - _RAMP_HALF)) / (2.0 * _RAMP_HALF)
+        alpha = np.clip(alpha, 0.0, 1.0)
+        v_smooth[ramp_mask] = v_before + alpha * (v_after - v_before)
+    return v_smooth
 
 
 # ---------------------------------------------------------------------

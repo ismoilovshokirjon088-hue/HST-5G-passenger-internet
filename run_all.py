@@ -1,12 +1,12 @@
-"""One-command entry point: regenerate every figure/data file, run the
-sensitivity analysis, then validate everything against the manuscript."""
+"""One-command entry point: regenerate figures, then validate against the
+manuscript.  Steps for Figures 6-7 and sensitivity analysis will be added
+once those modules pass their own deep audit."""
 import subprocess, sys, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 STEPS = [
     ["python3", "generate_figures.py"],
-    ["python3", "src/sensitivity.py"],
     ["python3", "validate.py"],
 ]
 

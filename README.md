@@ -49,10 +49,9 @@ not a departure from it.
 
 | Result | Status |
 |---|---|
-| Figure 6 scenario totals (262.0 / 467.0 / 352.0 / 362.0 / 663.5 Mbps DL) | **Exact** — taken directly from the manuscript's own stated decomposition (e.g. "205 Mbps per HST + 57 Mbps extra"), not re-fitted. See `src/scenario_cell.py`. |
-| Figure 7 nominal/TDD ratios (41.6/74.1/105.3 %, 56.0/99.8/141.8 %) | **Exact** — pure arithmetic via Eq. (4)(5)(7) on the Figure-6 totals and Table-2 parameters (200 MHz, 3.15 bit/s/Hz, α_DL=52/70). No fitting. |
-| Doppler values (486 Hz, 746 Hz @ 3.5 GHz) | **Exact** — Eq. (6), closed form. |
-| Figure 5 single-train time series (shape, two dip events, wagon variability) | **New, declared Monte Carlo reconstruction.** Bottom-up: active-user count → per-user lognormal demand → wagon/train aggregation via Eq. (1)-(2) → one affine rescale so the min/max match the ranges the text states (135–275 Mbps DL; 7.4–32.3 Mbps UL). Random seed = 42, fully declared in `src/scenario_inputs.py`. This is **not** a recovery of the lost original data — it is a new substitute that is honest about being one. |
+| Figure 5 single-train time series (shape, two dip events, wagon variability) | **New, declared Monte Carlo reconstruction.** Bottom-up: active-user count → per-user lognormal demand → wagon/train aggregation via Eq. (1)-(3) → one affine rescale so the min/max match the ranges the text states (135–275 Mbps DL; 7.4–32.3 Mbps UL). Random seed = 42, fully declared in `src/scenario_inputs.py`. This is **not** a recovery of the lost original data — it is a new substitute that is honest about being one. |
+| Figure 6 (cell-level scenarios) | **Coming soon** — will be added after deep audit. |
+| Figure 7 (resource utilization ratios) | **Coming soon** — will be added after deep audit. |
 
 Run `python3 validate.py` to see all exact-match checks pass automatically
 (13/13 at time of writing).
@@ -61,18 +60,18 @@ Run `python3 validate.py` to see all exact-match checks pass automatically
 
 ```
 src/
-  traffic_model.py        Eq. (1)-(3): User -> Wagon -> Train -> Cell aggregation
-  radio_resource_model.py Eq. (4)-(5),(7) + N_max^DL + sensitivity formula
-  doppler.py               Eq. (6)
   scenario_inputs.py       Single-train Monte Carlo generator (documents every assumption)
-  scenario_cell.py         Six serving-cell scenarios, decomposition per manuscript text
-  sensitivity.py           +-20% one-at-a-time sensitivity analysis + N_max^DL
-generate_figures.py        Regenerates Figures 5, 6, 7 -> figures/, data -> data/
+  traffic_model.py         Eq. (1)-(3): User -> Wagon -> Train -> Cell aggregation
+generate_figures.py        Regenerates Figure 5 -> figures/, data -> data/
 validate.py                Automated check against every reported manuscript number
 run_all.py                 Runs the full pipeline end-to-end
-figures/                   Generated PNGs
-data/                      Generated CSVs (full time series + scenario table)
+figures/                   Generated PNGs + vector PDFs
+data/                      Generated CSVs (full time series)
 ```
+
+> **Note:** Source modules for Figures 6-7 (`scenario_cell.py`,
+> `radio_resource_model.py`, `doppler.py`, `sensitivity.py`) will be
+> added in separate commits once each passes its own deep audit.
 
 ## Running it
 
@@ -81,9 +80,8 @@ pip install -r requirements.txt
 python3 run_all.py
 ```
 
-This regenerates `figures/figure5_single_train_traffic.png`,
-`figures/figure6_cell_scenarios.png`, `figures/figure7_resource_utilization.png`,
-the underlying CSVs in `data/`, prints the sensitivity table, and finally
+This regenerates `figures/figure5_single_train_traffic.png` (300 DPI) and
+its vector PDF counterpart, the underlying CSV in `data/`, and finally
 runs the validation suite (exit code 0 iff every check passes).
 
 ## Recommended manuscript-text change

@@ -1,8 +1,10 @@
 """
-Regenerates Figures 5, 6 and 7 of the manuscript from first principles
-(Equations 1-7), replacing the "digitized from the original plots"
+Regenerates Figure 5 of the manuscript from first principles
+(Equations 1-3), replacing the "digitized from the original plots"
 reconstruction with a declared, reproducible Monte-Carlo + closed-form
-pipeline. Run: python3 generate_figures.py
+pipeline.  Figures 6-7 will be added in separate commits once their
+simulation code is audited and validated.
+Run: python3 generate_figures.py
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
@@ -16,9 +18,10 @@ import csv
 from scenario_inputs import (
     generate_single_train_timeseries, rescale_to_reported_range, N_SEATS, N_WAGONS,
 )
-from scenario_cell import build_scenarios
-from radio_resource_model import dl_ratio_nominal, dl_ratio_tdd
-from doppler import max_doppler_shift_hz
+# Figures 6-7 imports will be added when those figures are implemented:
+# from scenario_cell import build_scenarios
+# from radio_resource_model import dl_ratio_nominal, dl_ratio_tdd
+# from doppler import max_doppler_shift_hz
 
 FIG_DIR = os.path.join(os.path.dirname(__file__), "figures")
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
@@ -132,78 +135,10 @@ def make_figure5():
     return sim
 
 
-def make_figure6_and_7():
-    scenarios = build_scenarios()
-    names = [s.name for s in scenarios]
-    dl_vals = [s.r_cell_dl for s in scenarios]
-    ul_vals = [s.r_cell_ul for s in scenarios]
-
-    # --- Figure 6: aggregate DL/UL per scenario ---
-    x = np.arange(len(names))
-    width = 0.35
-    fig, ax = plt.subplots(figsize=(10, 5))
-    ax.bar(x - width / 2, dl_vals, width, label="Downlink", color="#1f6feb")
-    ax.bar(x + width / 2, ul_vals, width, label="Uplink", color="#da3633")
-    ax.set_xticks(x)
-    ax.set_xticklabels(names, rotation=20, ha="right")
-    ax.set_ylabel("Aggregate offered traffic (Mbps)")
-    ax.set_title("Figure 6: Cell-level DL/UL traffic across six scenarios (Eq. 3)")
-    for i, v in enumerate(dl_vals):
-        ax.text(i - width / 2, v + 8, f"{v:.1f}", ha="center", fontsize=8)
-    for i, v in enumerate(ul_vals):
-        ax.text(i + width / 2, v + 8, f"{v:.1f}", ha="center", fontsize=8)
-    ax.legend()
-    ax.grid(axis="y", alpha=0.25)
-    fig.tight_layout()
-    fig.savefig(os.path.join(FIG_DIR, "figure6_cell_scenarios.png"), dpi=160)
-    plt.close(fig)
-
-    # --- Figure 7: nominal vs TDD-adjusted DL ratio ---
-    nominal = [dl_ratio_nominal(v, ETA_DL, B_NOM_MHZ) * 100 for v in dl_vals]
-    tdd = [dl_ratio_tdd(v, ETA_DL, B_NOM_MHZ, ALPHA_DL) * 100 for v in dl_vals]
-
-    fig, ax = plt.subplots(figsize=(10, 5))
-    ax.bar(x - width / 2, nominal, width, label="Nominal (630 Mbps ref.)", color="#9a6700")
-    ax.bar(x + width / 2, tdd, width, label="TDD-adjusted (468 Mbps ref.)", color="#8250df")
-    ax.axhline(100, color="black", ls="--", lw=0.8)
-    ax.set_xticks(x)
-    ax.set_xticklabels(names, rotation=20, ha="right")
-    ax.set_ylabel("Downlink demand-to-capacity ratio (%)")
-    ax.set_title("Figure 7: Nominal vs TDD-adjusted DL demand-to-capacity ratio (Eq. 4-5, 7)")
-    for i, v in enumerate(nominal):
-        ax.text(i - width / 2, v + 2, f"{v:.1f}%", ha="center", fontsize=8)
-    for i, v in enumerate(tdd):
-        ax.text(i + width / 2, v + 2, f"{v:.1f}%", ha="center", fontsize=8)
-    ax.legend()
-    ax.grid(axis="y", alpha=0.25)
-    fig.tight_layout()
-    fig.savefig(os.path.join(FIG_DIR, "figure7_resource_utilization.png"), dpi=160)
-    plt.close(fig)
-
-    with open(os.path.join(DATA_DIR, "table2_scenarios.csv"), "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["scenario", "DL_mbps", "UL_mbps", "nominal_ratio_pct", "tdd_ratio_pct"])
-        for s, n, td in zip(scenarios, nominal, tdd):
-            w.writerow([s.name, f"{s.r_cell_dl:.1f}", f"{s.r_cell_ul:.1f}", f"{n:.1f}", f"{td:.1f}"])
-
-    print("\nFigure 6 / 7 scenario table (reproduced vs manuscript):")
-    reported_nominal = {"Single HST": 41.6, "Two HST (same dir.)": 74.1, "High-load worst case": 105.3}
-    reported_tdd = {"Single HST": 56.0, "Two HST (same dir.)": 99.8, "High-load worst case": 141.8}
-    for s, n, td in zip(scenarios, nominal, tdd):
-        flag_n = f" (manuscript: {reported_nominal[s.name]}%)" if s.name in reported_nominal else ""
-        flag_t = f" (manuscript: {reported_tdd[s.name]}%)" if s.name in reported_tdd else ""
-        print(f"  {s.name:26s} DL={s.r_cell_dl:6.1f}  nominal={n:5.1f}%{flag_n}  tdd={td:6.1f}%{flag_t}")
-
-
-def doppler_check():
-    for v in (150, 230):
-        fd = max_doppler_shift_hz(v, 3.5e9)
-        print(f"Doppler check: v={v} km/h -> f_D,max={fd:.1f} Hz "
-              f"(manuscript: {'486' if v == 150 else '746'} Hz)")
+# make_figure6_and_7() and doppler_check() will be added in future commits
+# once each figure's simulation code passes its own deep audit.
 
 
 if __name__ == "__main__":
     make_figure5()
-    make_figure6_and_7()
-    doppler_check()
-    print("\nDone. Figures -> figures/, data -> data/")
+    print("\nDone. Figure 5 -> figures/, data -> data/")

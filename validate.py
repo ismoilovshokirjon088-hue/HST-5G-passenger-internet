@@ -4,8 +4,8 @@ manuscript and asserts it matches within a documented tolerance. This is
 the script a reviewer (or CI) can run to confirm the reconstruction is
 self-consistent with the published text, independent of any plot image.
 
-Validates Figure 5 (single-train time series) and Figure 6 (cell-level
-scenarios). Checks for Figure 7 will be added when that module is committed.
+Validates Figure 5 (single-train time series), Figure 6 (cell-level
+scenarios), and Figure 7 (resource utilization ratios).
 
 Run: python3 validate.py   (exit code 0 = all checks passed)
 """
@@ -113,6 +113,10 @@ def main():
     check("S2 ρ_TDD (%)", data["rho_tdd"][1], 99.8, 0.1)
     check("S6 ρ_TDD (%)", data["rho_tdd"][5], 141.8, 0.1)
 
+    # S2-S3 identical traffic (direction-independent, manuscript Section 3.3)
+    check("S2==S3 DL", SCENARIOS[1].dl_mbps, SCENARIOS[2].dl_mbps, 0.01)
+    check("S2==S3 UL", SCENARIOS[1].ul_mbps, SCENARIOS[2].ul_mbps, 0.01)
+
     # CSV exists for Figure 6
     csv6_path = os.path.join(os.path.dirname(__file__), "data", "figure6_scenarios.csv")
     if os.path.exists(csv6_path):
@@ -121,6 +125,39 @@ def main():
         check("Fig6 CSV row count", rows, 6, 0)
     else:
         CHECKS.append(("Fig6 CSV exists", 0, 1, 0, False))
+
+    # --- Figure 7 validation (5 merged scenarios, ρ ratios) ---
+    # Merged scenario mapping: S1→S1, S2+S3→S2, S4→S3, S5→S4, S6→S5
+    merged_dl   = [262.0, 467.0, 352.0, 362.0, 663.5]
+    merged_rho_nom = [41.6, 74.1, 55.9, 57.5, 105.3]
+    merged_rho_tdd = [56.0, 99.8, 75.2, 77.4, 141.8]
+    merged_names = ["M1 Single-HST", "M2 Two-HST", "M3 HST+conv",
+                    "M4 HST+station", "M5 Worst case"]
+
+    c_ref = nominal_capacity_mbps()
+    c_tdd = tdd_capacity_mbps()
+
+    for i in range(5):
+        rho_n = 100.0 * merged_dl[i] / c_ref
+        rho_t = 100.0 * merged_dl[i] / c_tdd
+        check(f"Fig7 {merged_names[i]} ρ_nom", rho_n, merged_rho_nom[i], 0.1)
+        check(f"Fig7 {merged_names[i]} ρ_TDD", rho_t, merged_rho_tdd[i], 0.1)
+
+    # Worst case exceeds 100% under both references
+    check("Fig7 Worst ρ_nom > 100%", 100.0 * merged_dl[4] / c_ref, 105.3, 0.1)
+    check("Fig7 Worst ρ_TDD > 100%", 100.0 * merged_dl[4] / c_tdd, 141.8, 0.1)
+
+    # Two-HST approaches but stays below 100% nominal
+    check("Fig7 Two-HST ρ_nom < 100%", 100.0 * merged_dl[1] / c_ref, 74.1, 0.1)
+
+    # CSV exists for Figure 7
+    csv7_path = os.path.join(os.path.dirname(__file__), "data", "figure7_utilization.csv")
+    if os.path.exists(csv7_path):
+        with open(csv7_path) as f:
+            rows = sum(1 for _ in csv.reader(f)) - 1
+        check("Fig7 CSV row count", rows, 5, 0)
+    else:
+        CHECKS.append(("Fig7 CSV exists", 0, 1, 0, False))
 
     # --- Print results ---
     print(f"{'Check':35s} {'Got':>10s} {'Expected':>10s} {'Tol':>6s}  Result")

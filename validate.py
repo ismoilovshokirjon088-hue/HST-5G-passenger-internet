@@ -4,8 +4,8 @@ manuscript and asserts it matches within a documented tolerance. This is
 the script a reviewer (or CI) can run to confirm the reconstruction is
 self-consistent with the published text, independent of any plot image.
 
-Currently validates Figure 5 (single-train time series). Checks for
-Figures 6-7 will be added when those modules are committed.
+Validates Figure 5 (single-train time series) and Figure 6 (cell-level
+scenarios). Checks for Figure 7 will be added when that module is committed.
 
 Run: python3 validate.py   (exit code 0 = all checks passed)
 """
@@ -16,6 +16,10 @@ import numpy as np
 from scenario_inputs import (
     generate_single_train_timeseries, rescale_to_reported_range,
     N_SEATS, N_WAGONS, speed_profile_kmh,
+)
+from scenario_cell import (
+    SCENARIOS, get_scenario_data, nominal_capacity_mbps, tdd_capacity_mbps,
+    B_NOM_MHZ, ETA_DL, ALPHA_DL,
 )
 
 CHECKS = []
@@ -77,6 +81,46 @@ def main():
         check("CSV row count", rows, 451, 0)
     else:
         CHECKS.append(("CSV exists", 0, 1, 0, False))
+
+    # --- Figure 6 validation ---
+    # Manuscript-reported DL and UL values for each scenario
+    expected_dl = [262.0, 467.0, 467.0, 352.0, 362.0, 663.5]
+    expected_ul = [22.5,  25.0,  25.0,  24.0,  42.5,  53.8]
+    scenario_names = [
+        "S1 Single-HST", "S2 Two-HST same", "S3 Two-HST opp",
+        "S4 HST+conv", "S5 HST+station", "S6 Worst case",
+    ]
+
+    for i, s in enumerate(SCENARIOS):
+        check(f"{scenario_names[i]} DL (Mbps)", s.dl_mbps, expected_dl[i], 0.01)
+        check(f"{scenario_names[i]} UL (Mbps)", s.ul_mbps, expected_ul[i], 0.01)
+
+    # Radio parameters match Table 2
+    check("B_NOM (MHz)", B_NOM_MHZ, 200.0, 0.01)
+    check("η_DL (bit/s/Hz)", ETA_DL, 3.15, 0.001)
+    check("α_DL (DDDSU)", ALPHA_DL, 52.0 / 70.0, 0.001)
+
+    # Reference capacities
+    check("C_ref nominal (Mbps)", nominal_capacity_mbps(), 630.0, 0.1)
+    check("C_ref TDD (Mbps)", tdd_capacity_mbps(), 468.0, 0.1)
+
+    # Demand-to-capacity ratios (manuscript Section 3.3)
+    data = get_scenario_data()
+    check("S1 ρ_nom (%)", data["rho_nom"][0], 41.6, 0.1)
+    check("S2 ρ_nom (%)", data["rho_nom"][1], 74.1, 0.1)
+    check("S6 ρ_nom (%)", data["rho_nom"][5], 105.3, 0.1)
+    check("S1 ρ_TDD (%)", data["rho_tdd"][0], 56.0, 0.1)
+    check("S2 ρ_TDD (%)", data["rho_tdd"][1], 99.8, 0.1)
+    check("S6 ρ_TDD (%)", data["rho_tdd"][5], 141.8, 0.1)
+
+    # CSV exists for Figure 6
+    csv6_path = os.path.join(os.path.dirname(__file__), "data", "figure6_scenarios.csv")
+    if os.path.exists(csv6_path):
+        with open(csv6_path) as f:
+            rows = sum(1 for _ in csv.reader(f)) - 1
+        check("Fig6 CSV row count", rows, 6, 0)
+    else:
+        CHECKS.append(("Fig6 CSV exists", 0, 1, 0, False))
 
     # --- Print results ---
     print(f"{'Check':35s} {'Got':>10s} {'Expected':>10s} {'Tol':>6s}  Result")

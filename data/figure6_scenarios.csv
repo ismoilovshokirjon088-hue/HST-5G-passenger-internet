@@ -1,0 +1,7 @@
+scenario,label,DL_mbps,UL_mbps,rho_nominal_pct,rho_tdd_pct
+1,Single-HST,262.0,22.5,41.6,56.0
+2,Two-HST (same dir.),467.0,25.0,74.1,99.8
+3,Two-HST (opp. dir.),467.0,25.0,74.1,99.8
+4,HST + conv. train,352.0,24.0,55.9,75.2
+5,HST + station peak,362.0,42.5,57.5,77.4
+6,Worst case,663.5,53.8,105.3,141.8

@@ -1,8 +1,8 @@
 """
-Regenerates Figure 5 of the manuscript from first principles
+Regenerates Figures 5-6 of the manuscript from first principles
 (Equations 1-3), replacing the "digitized from the original plots"
 reconstruction with a declared, reproducible Monte-Carlo + closed-form
-pipeline.  Figures 6-7 will be added in separate commits once their
+pipeline.  Figure 7 will be added in a separate commit once its
 simulation code is audited and validated.
 Run: python3 generate_figures.py
 """
@@ -18,10 +18,9 @@ import csv
 from scenario_inputs import (
     generate_single_train_timeseries, rescale_to_reported_range, N_SEATS, N_WAGONS,
 )
-# Figures 6-7 imports will be added when those figures are implemented:
-# from scenario_cell import build_scenarios
+from scenario_cell import SCENARIOS, get_scenario_data
+# Figure 7 imports will be added when that figure is implemented:
 # from radio_resource_model import dl_ratio_nominal, dl_ratio_tdd
-# from doppler import max_doppler_shift_hz
 
 FIG_DIR = os.path.join(os.path.dirname(__file__), "figures")
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
@@ -135,10 +134,191 @@ def make_figure5():
     return sim
 
 
-# make_figure6_and_7() and doppler_check() will be added in future commits
-# once each figure's simulation code passes its own deep audit.
+def _figure6_common_style():
+    """Shared MDPI-quality formatting for Figure 6 variants."""
+    plt.rcParams.update({
+        "font.size": 10,
+        "axes.labelsize": 11,
+        "axes.titlesize": 11,
+        "legend.fontsize": 9,
+        "xtick.labelsize": 8.5,
+        "ytick.labelsize": 9,
+        "font.family": "serif",
+    })
+
+
+def _add_capacity_lines(ax, n, in_legend=False):
+    """Draw nominal and TDD-adjusted capacity reference lines.
+
+    Parameters
+    ----------
+    in_legend : bool
+        If True, capacity lines are added as legend entries instead of
+        floating text annotations.  Cleaner for compact figures.
+    """
+    c_nom = B_NOM_MHZ * ETA_DL            # 630 Mbps
+    c_tdd = c_nom * ALPHA_DL              # ~468 Mbps
+    if in_legend:
+        ax.axhline(c_nom, color="#2da44e", ls="--", lw=1.0, alpha=0.7,
+                   label=f"Nominal capacity ({c_nom:.0f} Mbps)")
+        ax.axhline(c_tdd, color="#e09b24", ls="--", lw=1.0, alpha=0.7,
+                   label=f"TDD-adjusted capacity ({c_tdd:.0f} Mbps)")
+    else:
+        ax.axhline(c_nom, color="#2da44e", ls="--", lw=1.0, alpha=0.7)
+        ax.text(n - 0.5, c_nom + 6, f"Nominal capacity ({c_nom:.0f} Mbps)",
+                ha="right", va="bottom", fontsize=8, color="#2da44e", style="italic")
+        ax.axhline(c_tdd, color="#e09b24", ls="--", lw=1.0, alpha=0.7)
+        ax.text(n - 0.5, c_tdd + 6, f"TDD-adjusted capacity ({c_tdd:.0f} Mbps)",
+                ha="right", va="bottom", fontsize=8, color="#e09b24", style="italic")
+    return c_nom, c_tdd
+
+
+def make_figure6_variant_a():
+    """Variant A: 6-bar chart with scientific annotation linking S2-S3.
+
+    Uses a minimal bracket with the text 'Identical aggregate traffic
+    (direction-independent)' — formal scientific language suitable for
+    a Q1 journal figure.
+    """
+    data = get_scenario_data()
+    labels = data["labels"]
+    dl = data["dl"]
+    ul = data["ul"]
+    n = len(labels)
+
+    _figure6_common_style()
+    fig, ax = plt.subplots(figsize=(7.2, 5.0))
+
+    x = np.arange(n)
+    bar_w = 0.35
+
+    bars_dl = ax.bar(x - bar_w / 2, dl, bar_w, label="Downlink (DL)",
+                     color="#1f6feb", edgecolor="white", linewidth=0.6)
+    bars_ul = ax.bar(x + bar_w / 2, ul, bar_w, label="Uplink (UL)",
+                     color="#da3633", edgecolor="white", linewidth=0.6)
+
+    for bar_set in (bars_dl, bars_ul):
+        for bar in bar_set:
+            h = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width() / 2, h + 8,
+                    f"{h:.1f}", ha="center", va="bottom", fontsize=7.5)
+
+    ax.set_ylabel("Aggregate offered traffic (Mbps)")
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, ha="center")
+    ax.set_ylim(0, max(dl) * 1.20)
+    ax.legend(loc="upper left")
+    ax.grid(axis="y", alpha=0.25)
+
+    c_nom, c_tdd = _add_capacity_lines(ax, n)
+
+    # --- S2-S3 scientific annotation ---
+    s2_x, s3_x = x[1], x[2]
+    brace_y = max(dl[1], dl[2]) + 50
+    # Horizontal line linking S2 and S3
+    ax.plot([s2_x, s3_x], [brace_y, brace_y], color="#444444", lw=0.8)
+    # Short vertical ticks
+    ax.plot([s2_x, s2_x], [brace_y - 8, brace_y], color="#444444", lw=0.8)
+    ax.plot([s3_x, s3_x], [brace_y - 8, brace_y], color="#444444", lw=0.8)
+    ax.text((s2_x + s3_x) / 2, brace_y + 4,
+            "Identical aggregate traffic\n(direction-independent)",
+            ha="center", va="bottom", fontsize=7.5, color="#444444")
+
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG_DIR, "figure6_variant_a.png"), dpi=300)
+    fig.savefig(os.path.join(FIG_DIR, "figure6_variant_a.pdf"))
+    plt.close(fig)
+    print(f"Variant A: 6 scenarios, S2-S3 annotation")
+    return data
+
+
+def make_figure6_variant_b():
+    """Variant B: 5-bar chart — S2 and S3 merged into one bar labeled
+    'Two-HST (either direction)'.
+
+    Eliminates the visual duplication entirely, reducing the figure from
+    6 bars to 5 and removing any reviewer question about identical values.
+    """
+    # Merged scenario list: combine S2+S3 into one
+    merged_labels = [
+        "Single-HST",
+        "Two-HST\n(either dir.)",
+        "HST +\nconv. train",
+        "HST +\nstation peak",
+        "Worst\ncase",
+    ]
+    merged_dl = [262.0, 467.0, 352.0, 362.0, 663.5]
+    merged_ul = [22.5, 25.0, 24.0, 42.5, 53.8]
+    n = len(merged_labels)
+
+    _figure6_common_style()
+    fig, ax = plt.subplots(figsize=(7.2, 4.5))
+
+    x = np.arange(n)
+    bar_w = 0.35
+
+    bars_dl = ax.bar(x - bar_w / 2, merged_dl, bar_w, label="Downlink (DL)",
+                     color="#1f6feb", edgecolor="white", linewidth=0.6)
+    bars_ul = ax.bar(x + bar_w / 2, merged_ul, bar_w, label="Uplink (UL)",
+                     color="#da3633", edgecolor="white", linewidth=0.6)
+
+    for bar_set in (bars_dl, bars_ul):
+        for bar in bar_set:
+            h = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width() / 2, h + 8,
+                    f"{h:.1f}", ha="center", va="bottom", fontsize=7.5)
+
+    ax.set_ylabel("Aggregate offered traffic (Mbps)")
+    ax.set_xticks(x)
+    ax.set_xticklabels(merged_labels, ha="center")
+    ax.set_ylim(0, max(merged_dl) * 1.18)
+    ax.grid(axis="y", alpha=0.25)
+
+    c_nom, c_tdd = _add_capacity_lines(ax, n, in_legend=True)
+
+    # Combined legend: DL, UL, nominal capacity, TDD capacity
+    ax.legend(loc="upper left", fontsize=8.5)
+
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG_DIR, "figure6_cell_scenarios.png"), dpi=300)
+    fig.savefig(os.path.join(FIG_DIR, "figure6_cell_scenarios.pdf"))
+    plt.close(fig)
+    print(f"Variant B (final): 5 scenarios, capacity in legend")
+    return merged_dl, merged_ul
+
+
+def make_figure6():
+    """Generate the final Figure 6 — uses Variant B (5-bar, S2+S3 merged,
+    capacity lines in legend)."""
+    make_figure6_variant_b()
+
+    # --- Write the canonical 6-scenario CSV (always kept for traceability) ---
+    all_data = get_scenario_data()
+    with open(os.path.join(DATA_DIR, "figure6_scenarios.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["scenario", "label", "DL_mbps", "UL_mbps",
+                    "rho_nominal_pct", "rho_tdd_pct"])
+        for i, s in enumerate(SCENARIOS):
+            w.writerow([i + 1, s.label.replace("\n", " "), s.dl_mbps, s.ul_mbps,
+                        f"{all_data['rho_nom'][i]:.1f}", f"{all_data['rho_tdd'][i]:.1f}"])
+
+    c_nom = B_NOM_MHZ * ETA_DL
+    c_tdd = c_nom * ALPHA_DL
+    dl = all_data["dl"]
+    ul = all_data["ul"]
+    print(f"Figure 6: 6 scenarios (canonical CSV)")
+    print(f"  DL range: {min(dl):.1f}-{max(dl):.1f} Mbps")
+    print(f"  UL range: {min(ul):.1f}-{max(ul):.1f} Mbps")
+    print(f"  Nominal capacity: {c_nom:.0f} Mbps")
+    print(f"  TDD-adjusted capacity: {c_tdd:.0f} Mbps")
+    return all_data
+
+
+# make_figure7() and doppler_check() will be added in a future commit
+# once Figure 7's simulation code passes its own deep audit.
 
 
 if __name__ == "__main__":
     make_figure5()
-    print("\nDone. Figure 5 -> figures/, data -> data/")
+    make_figure6()
+    print("\nDone. Figures 5-6 -> figures/, data -> data/")

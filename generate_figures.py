@@ -245,7 +245,7 @@ def make_figure6_variant_b():
         "Two-HST\n(either direction)",
         "HST +\nconventional train",
         "HST +\nstation peak",
-        "Realistic\nworst case",
+        "Analytical\nhigh-load",
     ]
     merged_dl = [262.0, 467.0, 352.0, 362.0, 663.5]
     merged_ul = [22.5, 25.0, 24.0, 42.5, 53.8]
@@ -338,7 +338,7 @@ def make_figure7():
         S2  Two-HST (either dir.):   ρ_nom = 74.1%,  ρ_TDD = 99.8%
         S3  HST + conv. train:       ρ_nom = 55.9%,  ρ_TDD = 75.2%
         S4  HST + station peak:      ρ_nom = 57.5%,  ρ_TDD = 77.4%
-        S5  Worst case:              ρ_nom = 105.3%, ρ_TDD = 141.8%
+        S5  Analytical high-load:    ρ_nom = 105.3%, ρ_TDD = 141.8%
 
     Computation (Eq. 5):
         ρ_nom = R_DL / C_ref,   where C_ref = B_nom × η_DL = 630 Mbps
@@ -350,7 +350,7 @@ def make_figure7():
         "Two-HST\n(either direction)",
         "HST +\nconventional train",
         "HST +\nstation peak",
-        "Realistic\nworst case",
+        "Analytical\nhigh-load",
     ]
     merged_dl = [262.0, 467.0, 352.0, 362.0, 663.5]
 

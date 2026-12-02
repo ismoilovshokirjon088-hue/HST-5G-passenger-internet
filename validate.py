@@ -132,7 +132,7 @@ def main():
     merged_rho_nom = [41.6, 74.1, 55.9, 57.5, 105.3]
     merged_rho_tdd = [56.0, 99.8, 75.2, 77.4, 141.8]
     merged_names = ["M1 Single-HST", "M2 Two-HST", "M3 HST+conv",
-                    "M4 HST+station", "M5 Worst case"]
+                    "M4 HST+station", "M5 Analytical high-load"]
 
     c_ref = nominal_capacity_mbps()
     c_tdd = tdd_capacity_mbps()

@@ -11,7 +11,7 @@ Manuscript-reported values (Section 3.2 / Figure 6):
   Scenario 3 — Two-HST opposite-direction:  DL 467.0  UL 25.0  Mbps
   Scenario 4 — HST + conventional train:    DL 352.0  UL 24.0  Mbps
   Scenario 5 — HST + station-peak:          DL 362.0  UL 42.5  Mbps
-  Scenario 6 — Realistic worst case:        DL 663.5  UL 53.8  Mbps
+  Scenario 6 — Analytical high-load:        DL 663.5  UL 53.8  Mbps
 
 The bars in Figure 6 represent total scenario-level traffic demand
 without decomposition into individual traffic-source contributions.
@@ -80,8 +80,8 @@ SCENARIOS: List[CellScenario] = [
         n_conventional=0,
     ),
     CellScenario(
-        label="Worst\ncase",
-        description="Realistic worst case: two HSTs with elevated demand "
+        label="Analytical\nhigh-load",
+        description="Analytical high-load: two HSTs with elevated demand "
                      "plus additional station/IoT/background traffic",
         dl_mbps=663.5,
         ul_mbps=53.8,

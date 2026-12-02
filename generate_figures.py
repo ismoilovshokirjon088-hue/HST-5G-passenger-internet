@@ -242,17 +242,17 @@ def make_figure6_variant_b():
     # Merged scenario list: combine S2+S3 into one
     merged_labels = [
         "Single-HST",
-        "Two-HST\n(either dir.)",
-        "HST +\nconv. train",
+        "Two-HST\n(either direction)",
+        "HST +\nconventional train",
         "HST +\nstation peak",
-        "Worst\ncase",
+        "Realistic\nworst case",
     ]
     merged_dl = [262.0, 467.0, 352.0, 362.0, 663.5]
     merged_ul = [22.5, 25.0, 24.0, 42.5, 53.8]
     n = len(merged_labels)
 
     _figure6_common_style()
-    fig, ax = plt.subplots(figsize=(7.2, 4.5))
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
 
     x = np.arange(n)
     bar_w = 0.35
@@ -262,10 +262,11 @@ def make_figure6_variant_b():
     bars_ul = ax.bar(x + bar_w / 2, merged_ul, bar_w, label="Uplink (UL)",
                      color="#da3633", edgecolor="white", linewidth=0.6)
 
+    # Value labels — ensure adequate spacing above short UL bars
     for bar_set in (bars_dl, bars_ul):
         for bar in bar_set:
             h = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width() / 2, h + 8,
+            ax.text(bar.get_x() + bar.get_width() / 2, h + 10,
                     f"{h:.1f}", ha="center", va="bottom", fontsize=7.5)
 
     ax.set_ylabel("Aggregate offered traffic (Mbps)")
@@ -276,8 +277,19 @@ def make_figure6_variant_b():
 
     c_nom, c_tdd = _add_capacity_lines(ax, n, in_legend=True)
 
-    # Combined legend: DL, UL, nominal capacity, TDD capacity
-    ax.legend(loc="upper left", fontsize=8.5)
+    # Reorder legend: DL, UL (data) first, then reference capacity lines
+    handles, leg_labels = ax.get_legend_handles_labels()
+    # Current order: [DL, UL, Nominal, TDD] — swap so bars come first
+    order = [2, 3, 0, 1]  # Nominal, TDD, DL, UL → DL, UL, Nominal, TDD
+    # Actually handles are: 0=DL, 1=UL, 2=Nominal, 3=TDD — already correct
+    # But matplotlib placed axhline labels after bar labels, let's verify
+    # and force: DL, UL first
+    bar_handles = [h for h, l in zip(handles, leg_labels) if "Downlink" in l or "Uplink" in l]
+    bar_labels  = [l for l in leg_labels if "Downlink" in l or "Uplink" in l]
+    ref_handles = [h for h, l in zip(handles, leg_labels) if "capacity" in l]
+    ref_labels  = [l for l in leg_labels if "capacity" in l]
+    ax.legend(bar_handles + ref_handles, bar_labels + ref_labels,
+              loc="upper left", fontsize=8.5)
 
     fig.tight_layout()
     fig.savefig(os.path.join(FIG_DIR, "figure6_cell_scenarios.png"), dpi=300)

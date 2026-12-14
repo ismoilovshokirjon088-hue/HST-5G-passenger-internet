@@ -4,11 +4,15 @@
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from hst5g import config, delay  # noqa: E402
+
 DATA = ROOT / "results" / "data"
 TAB = ROOT / "results" / "tables"
 
@@ -42,10 +46,15 @@ def main():
     (TAB / "table_baselines.md").write_text(md(b))
 
     td = pd.read_csv(DATA / "tdd_tradeoff.csv")
-    td = td.pivot_table(index="pattern", columns="scenario", values="max_rho_p95")
-    (TAB / "table_tdd.md").write_text(md(td.reset_index()))
+    piv = td.pivot_table(index="pattern", columns="scenario", values="max_rho_p95").reset_index()
+    fr = td.groupby("pattern")[["alpha_dl", "alpha_ul"]].first().reset_index()
+    scs = config.load().radio.scs_khz
+    fr["tdd_wait_dl_ms"] = [delay.tdd_alignment_ms(p, scs, "dl") for p in fr.pattern]
+    fr["tdd_wait_ul_ms"] = [delay.tdd_alignment_ms(p, scs, "ul") for p in fr.pattern]
+    tab = fr.merge(piv, on="pattern").sort_values("alpha_dl", ascending=False)
+    (TAB / "table_tdd.md").write_text(md(tab, ".3f"))
 
-    for name in ("n_max", "meeting", "cctv_limit", "sensitivity", "delay_validation", "scenario_sources"):
+    for name in ("n_max", "meeting", "cctv_limit", "sensitivity", "delay_validation", "scenario_sources", "wifi_cap"):
         (TAB / f"table_{name}.md").write_text(md(pd.read_csv(DATA / f"{name}.csv"), ".3f"))
     print("tables written to", TAB)
 

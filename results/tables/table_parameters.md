@@ -4,12 +4,12 @@
 | train | n_seats | 389 | - | case | Case-study HST configuration |
 | train | seats_per_wagon | [36, 58, 58, 58, 58, 58, 63] | - | declared | Split of 389 seats over 7 cars (first car business class) |
 | train | load_factor | 0.85 | - | declared | Mean seat occupancy between stops |
-| train | wifi_cap_mbps | 300 | Mbit/s | declared | Effective MAC throughput of one Wi-Fi 6 AP per car (illustrative); swept 50-400 |
+| train | wifi_cap_mbps | 300 | Mbit/s | declared | Effective MAC throughput of one Wi-Fi 6 AP per car (illustrative); swept 25-300 in results/data/wifi_cap.csv |
 | train | cctv_ul_mbps | 8.0 | Mbit/s | declared | Onboard CCTV uplink: 4 streams x 2 Mbit/s per train (operational railway traffic) |
 | train | telemetry_mbps | [0.5, 0.5] | Mbit/s | declared | Train telemetry/operational data [DL, UL] |
-| journey | duration_min | 451 | min | case | Tashkent 07:00 to Khiva 14:31, Jaloliddin Manguberdi service (operator launch announcement, Kun.uz, 5 May 2026) |
+| journey | duration_min | 451 | min | case | Tashkent 07:00 to Khiva 14:31, Jaloliddin Manguberdi service (launch report, Spot.uz, 5 May 2026) |
 | journey | start_clock_min | 420 | min | case | 07:00 departure |
-| journey | route_km | 1022 | km | case | Tashkent-Khiva route length reported for the service (Kun.uz, 5 May 2026); the speed profile below integrates to 1023.5 km |
+| journey | route_km | 1022 | km | case | Tashkent-Khiva route length reported for the service (Spot.uz, 5 May 2026); the speed profile below integrates to 1023.5 km |
 | journey | accel_ms2 | 0.4 | m/s^2 | declared | Traction/braking rate used to build acceleration/deceleration states |
 | journey | segments | [[0, 10, 120, 'urban'], [10, 50, 216, 'open'], [50, 92, 140, 'mountain'], [92, 120, 160, 'open'], [120, 128, 100, 'urban'], [128, 133, 0, 'station'], [133, 143, 120, 'urban'], [143, 215, 180, 'desert'], [215, 225, 150, 'urban'], [225, 230, 0, 'station'], [230, 240, 120, 'urban'], [240, 408, 125, 'desert'], [408, 420, 120, 'urban'], [420, 425, 0, 'station'], [425, 451, 70, 'urban']] | - | case | Stops at Samarkand, Bukhara and Urgench as announced for the service; departure and arrival times from the timetable; intermediate times, leg lengths and segment speeds are modelling assumptions chosen so the profile integrates to the 1022 km route length |
 | journey | stop_alight | 0.35 | - | declared | Share of passengers alighting at an intermediate stop |
@@ -70,12 +70,12 @@
 | cell | wayside_iot_mbps | [0.2, 1.0] | Mbit/s | declared | Wayside railway IoT per cell [DL, UL] |
 | cell | conv_train_seats | 450 | - | declared | Conventional passenger train without onboard relay |
 | cell | conv_train_kmh | 120 | km/h | declared | Conventional train speed |
-| cell | hst_line_kmh | 230 | km/h | case | HST cruise speed in open-line scenarios (case-study maximum) |
+| cell | hst_line_kmh | 230 | km/h | case | HST speed in open-line scenarios (below the 250 km/h maximum reported for the service) |
 | cell | hst_station_kmh | [0, 150] | km/h | declared | HST speeds in the station cell: dwelling train, passing/approaching train |
 | cell | platform_offset_m | 125 | m | declared | Dwelling train within this distance of the station site |
 | cell | crossing_points | 40 | - | declared | Positions per cell crossing for the time-averaged HST link |
 | cell | n_samples | 20000 | - | declared | Monte Carlo snapshots per cell scenario |
-| cell | se_reference | 3.15 | bit/s/Hz | case | Constant DL spectral efficiency of the submitted version (kept only for comparison) |
+| cell | se_reference | 3.15 | bit/s/Hz | case | Constant DL spectral efficiency of a fixed-SE baseline (kept only for comparison) |
 | queue | imix_bytes | [40, 576, 1500] | byte | standard | Simple IMIX packet sizes (RFC 6985) |
 | queue | imix_weights | [7, 4, 1] | - | standard | Simple IMIX 7:4:1 (RFC 6985) |
 | queue | ca2 | [1, 2, 4] | - | declared | Squared CV of packet inter-arrivals (1 = Poisson); Kingman G/G/1 |

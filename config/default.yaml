@@ -20,14 +20,14 @@ train:
   n_seats:         {value: 389,  unit: "-",   kind: case, basis: "Case-study HST configuration"}
   seats_per_wagon: {value: [36, 58, 58, 58, 58, 58, 63], unit: "-", kind: declared, basis: "Split of 389 seats over 7 cars (first car business class)"}
   load_factor:     {value: 0.85, unit: "-",   kind: declared, basis: "Mean seat occupancy between stops"}
-  wifi_cap_mbps:   {value: 300,  unit: "Mbit/s", kind: declared, basis: "Effective MAC throughput of one Wi-Fi 6 AP per car (illustrative); swept 50-400"}
+  wifi_cap_mbps:   {value: 300,  unit: "Mbit/s", kind: declared, basis: "Effective MAC throughput of one Wi-Fi 6 AP per car (illustrative); swept 25-300 in results/data/wifi_cap.csv"}
   cctv_ul_mbps:    {value: 8.0,  unit: "Mbit/s", kind: declared, basis: "Onboard CCTV uplink: 4 streams x 2 Mbit/s per train (operational railway traffic)"}
   telemetry_mbps:  {value: [0.5, 0.5], unit: "Mbit/s", kind: declared, basis: "Train telemetry/operational data [DL, UL]"}
 
 journey:
-  duration_min:    {value: 451,  unit: "min", kind: case, basis: "Tashkent 07:00 to Khiva 14:31, Jaloliddin Manguberdi service (operator launch announcement, Kun.uz, 5 May 2026)"}
+  duration_min:    {value: 451,  unit: "min", kind: case, basis: "Tashkent 07:00 to Khiva 14:31, Jaloliddin Manguberdi service (launch report, Spot.uz, 5 May 2026)"}
   start_clock_min: {value: 420,  unit: "min", kind: case, basis: "07:00 departure"}
-  route_km:        {value: 1022, unit: "km",  kind: case, basis: "Tashkent-Khiva route length reported for the service (Kun.uz, 5 May 2026); the speed profile below integrates to 1023.5 km"}
+  route_km:        {value: 1022, unit: "km",  kind: case, basis: "Tashkent-Khiva route length reported for the service (Spot.uz, 5 May 2026); the speed profile below integrates to 1023.5 km"}
   accel_ms2:       {value: 0.4,  unit: "m/s^2", kind: declared, basis: "Traction/braking rate used to build acceleration/deceleration states"}
   # cruise segments: [start_min, end_min, cruise_kmh, environment]
   # legs (approx.): Tashkent-Samarkand 344 km, Samarkand-Bukhara 256 km, Bukhara-Urgench 392 km, Urgench-Khiva 30 km
@@ -117,12 +117,12 @@ cell:
   wayside_iot_mbps: {value: [0.2, 1.0], unit: "Mbit/s", kind: declared, basis: "Wayside railway IoT per cell [DL, UL]"}
   conv_train_seats: {value: 450, unit: "-", kind: declared, basis: "Conventional passenger train without onboard relay"}
   conv_train_kmh:  {value: 120,  unit: "km/h", kind: declared, basis: "Conventional train speed"}
-  hst_line_kmh:    {value: 230,  unit: "km/h", kind: case, basis: "HST cruise speed in open-line scenarios (case-study maximum)"}
+  hst_line_kmh:    {value: 230,  unit: "km/h", kind: case, basis: "HST speed in open-line scenarios (below the 250 km/h maximum reported for the service)"}
   hst_station_kmh: {value: [0, 150], unit: "km/h", kind: declared, basis: "HST speeds in the station cell: dwelling train, passing/approaching train"}
   platform_offset_m: {value: 125, unit: "m", kind: declared, basis: "Dwelling train within this distance of the station site"}
   crossing_points: {value: 40,   unit: "-", kind: declared, basis: "Positions per cell crossing for the time-averaged HST link"}
   n_samples:       {value: 20000, unit: "-", kind: declared, basis: "Monte Carlo snapshots per cell scenario"}
-  se_reference:    {value: 3.15, unit: "bit/s/Hz", kind: case, basis: "Constant DL spectral efficiency of the submitted version (kept only for comparison)"}
+  se_reference:    {value: 3.15, unit: "bit/s/Hz", kind: case, basis: "Constant DL spectral efficiency of a fixed-SE baseline (kept only for comparison)"}
 
 queue:
   imix_bytes:      {value: [40, 576, 1500], unit: "byte", kind: standard, basis: "Simple IMIX packet sizes (RFC 6985)"}

@@ -1,0 +1,123 @@
+# Reference configuration of the HST passenger-Internet model.
+#
+# Every parameter has: value, unit, kind, basis.
+#   kind = standard  -> taken from a 3GPP/ITU/IETF document (see basis)
+#   kind = declared  -> scenario assumption chosen by the authors; varied in
+#                       the sensitivity analysis; NOT a measurement
+#   kind = case      -> case-study description (route, train); not verified
+#                       against an operator timetable
+# The loader (hst5g/config.py) exposes only `value`; `kind` and `basis`
+# are exported to results/data/parameters.csv for the manuscript table.
+
+simulation:
+  n_runs:          {value: 200,  unit: "-",   kind: declared, basis: "Monte Carlo replications; CI half-width of journey-mean DL < 1% (tests/test_convergence.py)"}
+  seed:            {value: 2026, unit: "-",   kind: declared, basis: "Master seed; every replication uses a spawned child seed"}
+  dt_traffic_s:    {value: 60,   unit: "s",   kind: declared, basis: "Traffic time step (1 min)"}
+  dt_radio_s:      {value: 1,    unit: "s",   kind: declared, basis: "Kinematics / radio time step"}
+
+train:
+  n_wagons:        {value: 7,    unit: "-",   kind: case, basis: "Case-study HST configuration"}
+  n_seats:         {value: 389,  unit: "-",   kind: case, basis: "Case-study HST configuration"}
+  seats_per_wagon: {value: [36, 58, 58, 58, 58, 58, 63], unit: "-", kind: declared, basis: "Split of 389 seats over 7 cars (first car business class)"}
+  load_factor:     {value: 0.85, unit: "-",   kind: declared, basis: "Mean seat occupancy between stops"}
+  wifi_cap_mbps:   {value: 300,  unit: "Mbit/s", kind: declared, basis: "Effective MAC throughput of one Wi-Fi 6 AP per car (illustrative); swept 50-400"}
+  cctv_ul_mbps:    {value: 8.0,  unit: "Mbit/s", kind: declared, basis: "Onboard CCTV uplink: 4 streams x 2 Mbit/s per train (operational railway traffic)"}
+  telemetry_mbps:  {value: [0.5, 0.5], unit: "Mbit/s", kind: declared, basis: "Train telemetry/operational data [DL, UL]"}
+
+journey:
+  duration_min:    {value: 451,  unit: "min", kind: case, basis: "07:00-14:31 modelled timeline (not a verified timetable)"}
+  start_clock_min: {value: 420,  unit: "min", kind: case, basis: "07:00 departure"}
+  accel_ms2:       {value: 0.4,  unit: "m/s^2", kind: declared, basis: "Traction/braking rate used to build acceleration/deceleration states"}
+  # cruise segments: [start_min, end_min, cruise_kmh, environment]
+  segments:
+    value:
+      - [0,   25,  150, urban]
+      - [25,  80,  180, open]
+      - [80,  88,  0,   station]     # intermediate stop 1 (dwell)
+      - [88,  150, 230, desert]
+      - [150, 240, 216, desert]
+      - [240, 300, 160, mountain]
+      - [300, 308, 0,   station]     # intermediate stop 2 (dwell)
+      - [308, 430, 230, desert]
+      - [430, 451, 150, urban]
+    unit: "-"
+    kind: case
+    basis: "Speed set {150,160,180,216,230} km/h of the case study; environments urban/open/desert/mountain; stop times illustrative"
+  # occupancy change at each stop: fraction alighting, fraction of empty seats filled
+  stop_alight:     {value: 0.35, unit: "-", kind: declared, basis: "Share of passengers alighting at an intermediate stop"}
+  stop_board:      {value: 0.20, unit: "-", kind: declared, basis: "Share of seats newly occupied at an intermediate stop"}
+
+passenger:
+  activity_peak:   {value: 0.50, unit: "-", kind: declared, basis: "Peak share of seated passengers with an active Internet session"}
+  activity_floor:  {value: 0.30, unit: "-", kind: declared, basis: "Minimum share (early morning)"}
+  activity_ramp_min: {value: 90, unit: "min", kind: declared, basis: "Time to reach peak activity after departure"}
+  stop_activity:   {value: 0.6,  unit: "-", kind: declared, basis: "Relative activity during station dwell (boarding/alighting)"}
+  dl_mean_mbps:    {value: 1.25, unit: "Mbit/s", kind: declared, basis: "Mean offered DL rate of one active user over a 1-min interval (session mix incl. idle time)"}
+  dl_cv:           {value: 0.9,  unit: "-", kind: declared, basis: "Coefficient of variation of per-user DL rate (lognormal)"}
+  ul_mean_mbps:    {value: 0.14, unit: "Mbit/s", kind: declared, basis: "Mean offered UL rate of one active user"}
+  ul_cv:           {value: 1.0,  unit: "-", kind: declared, basis: "Coefficient of variation of per-user UL rate (lognormal)"}
+  ar1_rho:         {value: 0.8,  unit: "-", kind: declared, basis: "Minute-to-minute correlation of a user's log-rate (session persistence)"}
+
+radio:
+  fc_ghz:          {value: 3.5,  unit: "GHz", kind: standard, basis: "3GPP TR 38.913 HST scenario: carrier around 4 GHz (n78 used)"}
+  n_carriers:      {value: 2,    unit: "-",   kind: standard, basis: "TR 38.913 HST: up to 200 MHz aggregated around 4 GHz -> 2 x 100 MHz"}
+  bw_carrier_mhz:  {value: 100,  unit: "MHz", kind: standard, basis: "TS 38.104 n78 maximum channel bandwidth"}
+  scs_khz:         {value: 30,   unit: "kHz", kind: standard, basis: "TS 38.104: 273 PRB at 30 kHz SCS in 100 MHz"}
+  n_prb:           {value: 273,  unit: "-",   kind: standard, basis: "TS 38.101-1 / 38.104 transmission bandwidth configuration"}
+  tdd_pattern:     {value: DDDSU, unit: "-",  kind: declared, basis: "Common n78 pattern; S = 10 DL : 2 GP : 2 UL symbols"}
+  isd_m:           {value: 1732, unit: "m",   kind: standard, basis: "TR 38.913 HST: ISD 1732 m, dedicated linear deployment"}
+  track_offset_m:  {value: 100,  unit: "m",   kind: standard, basis: "TR 38.913 HST: RRH-to-track distance 100 m (4 GHz)"}
+  h_bs_m:          {value: 35,   unit: "m",   kind: standard, basis: "TR 38.901 RMa default BS height"}
+  isd_urban_m:     {value: 500,  unit: "m",   kind: standard, basis: "TR 38.901 Table 7.2-1 UMa ISD 500 m (urban/station cells)"}
+  h_bs_urban_m:    {value: 25,   unit: "m",   kind: standard, basis: "TR 38.901 UMa BS height"}
+  h_tau_m:         {value: 4.5,  unit: "m",   kind: declared, basis: "Roof-mounted train access unit (TAU) antenna height"}
+  bs_tx_dbm:       {value: 49,   unit: "dBm", kind: declared, basis: "gNB transmit power per 100 MHz carrier"}
+  bs_gain_dbi:     {value: 17,   unit: "dBi", kind: declared, basis: "gNB antenna gain (sector panel)"}
+  tau_gain_dbi:    {value: 5,    unit: "dBi", kind: declared, basis: "TAU antenna gain"}
+  tau_nf_db:       {value: 7,    unit: "dB",  kind: declared, basis: "TAU receiver noise figure"}
+  ue_nf_db:        {value: 9,    unit: "dB",  kind: declared, basis: "Handset noise figure"}
+  bs_nf_db:        {value: 5,    unit: "dB",  kind: declared, basis: "gNB receiver noise figure"}
+  tau_tx_dbm:      {value: 26,   unit: "dBm", kind: standard, basis: "TS 38.101-1 power class 2 (n78)"}
+  ue_tx_dbm:       {value: 23,   unit: "dBm", kind: standard, basis: "TS 38.101-1 power class 3"}
+  car_penetration_db: {value: 20, unit: "dB", kind: declared, basis: "Carriage body loss for handsets without onboard relay (illustrative)"}
+  handset_indoor_share: {value: 0.5, unit: "-", kind: declared, basis: "Share of station/background handsets indoors"}
+  handset_o2i_db:  {value: 10,   unit: "dB",  kind: declared, basis: "Outdoor-to-indoor loss for indoor handsets (low-loss building, order of TR 38.901 O2I)"}
+  user_spread_m:   {value: 400,  unit: "m",   kind: declared, basis: "Lateral spread of station/background users from the track"}
+  mountain_los_factor: {value: 0.5, unit: "-", kind: declared, basis: "Scales RMa LOS probability in mountain segments (cuttings, curves)"}
+  neighbour_load:  {value: 0.5,  unit: "-",   kind: declared, basis: "Activity factor of co-channel neighbour cells (initial value of load coupling)"}
+  n_interferers:   {value: 3,    unit: "-",   kind: declared, basis: "Co-channel sites on each side included in interference"}
+  ul_alloc_prb:    {value: 25,   unit: "PRB", kind: declared, basis: "UL SNR evaluated over the allocated PRBs (power-limited terminals)"}
+  ul_iot_db:       {value: 3,    unit: "dB",  kind: declared, basis: "UL interference-over-thermal margin"}
+  layers_dl_tau:   {value: 2,    unit: "-",   kind: declared, basis: "DL MIMO layers to TAU (TR 38.913 allows up to 8 UE elements)"}
+  layers_dl_ue:    {value: 1,    unit: "-",   kind: declared, basis: "DL layers to handsets at cell level (conservative)"}
+  layers_ul:       {value: 1,    unit: "-",   kind: declared, basis: "UL layers"}
+  snr_gap_db:      {value: 3.0,  unit: "dB",  kind: declared, basis: "Shannon gap of practical MCS at 10% BLER (SNR-gap approximation)"}
+  overhead_dl:     {value: 0.14, unit: "-",   kind: standard, basis: "TS 38.306 OH, FR1 DL"}
+  overhead_ul:     {value: 0.08, unit: "-",   kind: standard, basis: "TS 38.306 OH, FR1 UL"}
+  doppler_residual: {value: 0.1, unit: "-",   kind: declared, basis: "Residual Doppler after receiver frequency tracking (fraction of f_D); 1 = uncompensated"}
+  ho_interrupt_ms: {value: 30,   unit: "ms",  kind: declared, basis: "Handover interruption (TR 38.913 target 0 ms; swept 0-60 ms)"}
+  shadow_sigma_los_db:  {value: 4, unit: "dB", kind: standard, basis: "TR 38.901 RMa/UMa LOS shadowing"}
+  shadow_sigma_nlos_db: {value: 8, unit: "dB", kind: standard, basis: "TR 38.901 RMa NLOS shadowing"}
+  shadow_dcorr_m:  {value: 37,   unit: "m",   kind: standard, basis: "TR 38.901 RMa LOS correlation distance"}
+
+cell:
+  # active users of non-train sources (per serving cell)
+  station_users_normal: {value: 20,  unit: "-", kind: declared, basis: "Active station users, normal hour"}
+  station_users_peak:   {value: 60, unit: "-", kind: declared, basis: "Active station users, boarding peak"}
+  background_users_rural: {value: 30, unit: "-", kind: declared, basis: "Active non-railway users in a rural railway cell"}
+  background_users_urban: {value: 40, unit: "-", kind: declared, basis: "Active non-railway users in an urban/station cell"}
+  wayside_iot_mbps: {value: [0.2, 1.0], unit: "Mbit/s", kind: declared, basis: "Wayside railway IoT per cell [DL, UL]"}
+  conv_train_seats: {value: 450, unit: "-", kind: declared, basis: "Conventional passenger train without onboard relay"}
+  conv_train_kmh:  {value: 120,  unit: "km/h", kind: declared, basis: "Conventional train speed"}
+  hst_line_kmh:    {value: 230,  unit: "km/h", kind: case, basis: "HST cruise speed in open-line scenarios (case-study maximum)"}
+  hst_station_kmh: {value: [0, 150], unit: "km/h", kind: declared, basis: "HST speeds in the station cell: dwelling train, passing/approaching train"}
+  platform_offset_m: {value: 125, unit: "m", kind: declared, basis: "Dwelling train within this distance of the station site"}
+  crossing_points: {value: 40,   unit: "-", kind: declared, basis: "Positions per cell crossing for the time-averaged HST link"}
+  n_samples:       {value: 20000, unit: "-", kind: declared, basis: "Monte Carlo snapshots per cell scenario"}
+  se_reference:    {value: 3.15, unit: "bit/s/Hz", kind: case, basis: "Constant DL spectral efficiency of the submitted version (kept only for comparison)"}
+
+queue:
+  imix_bytes:      {value: [40, 576, 1500], unit: "byte", kind: standard, basis: "Simple IMIX packet sizes (RFC 6985)"}
+  imix_weights:    {value: [7, 4, 1],       unit: "-",    kind: standard, basis: "Simple IMIX 7:4:1 (RFC 6985)"}
+  ca2:             {value: [1, 2, 4],       unit: "-",    kind: declared, basis: "Squared CV of packet inter-arrivals (1 = Poisson); Kingman G/G/1"}
+  target_rho:      {value: 0.8,  unit: "-",   kind: declared, basis: "Planning threshold used to read N_max and delay margins"}

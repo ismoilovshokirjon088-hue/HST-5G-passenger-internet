@@ -8,7 +8,7 @@ Code and data for the manuscript
 > Y. I. Cho, R. Nasimov.
 > *MDPI Telecom*, under review (revision 1).
 
-Everything reported in the revised manuscript (Figures 5–11, the scenario,
+Everything reported in the revised manuscript (Figures 3–11, the scenario,
 baseline, TDD, feasibility and sensitivity tables, and every number quoted in
 the text) is produced by this repository from one parameter file. No value is
 entered by hand and no figure is digitized or rescaled.

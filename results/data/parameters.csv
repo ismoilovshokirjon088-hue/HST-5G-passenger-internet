@@ -73,7 +73,7 @@ cell,background_users_urban,40,-,declared,Active non-railway users in an urban/s
 cell,wayside_iot_mbps,"[0.2, 1.0]",Mbit/s,declared,"Wayside railway IoT per cell [DL, UL]"
 cell,conv_train_seats,450,-,declared,Conventional passenger train without onboard relay
 cell,conv_train_kmh,120,km/h,declared,Conventional train speed
-cell,hst_line_kmh,230,km/h,case,HST cruise speed in open-line scenarios (case-study maximum)
+cell,hst_line_kmh,230,km/h,case,HST speed in open-line scenarios (below the 250 km/h maximum reported for the service)
 cell,hst_station_kmh,"[0, 150]",km/h,declared,"HST speeds in the station cell: dwelling train, passing/approaching train"
 cell,platform_offset_m,125,m,declared,Dwelling train within this distance of the station site
 cell,crossing_points,40,-,declared,Positions per cell crossing for the time-averaged HST link

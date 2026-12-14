@@ -12,4 +12,4 @@
 | R2-7 Sources of Eqs. (1)–(3) | Equations implemented as written; their basis is given in the module docstrings and tested (conservation, CLT) | `traffic.py`, `tests/test_laws.py` | — |
 | R2-8 RadioPlanner settings | Not used; the radio layer is fully specified by the parameter file | — | — |
 | R2-9, R2-10, R3-3 Novelty and quantitative comparison | Four baseline dimensioning rules evaluated on the same scenarios: per-seat static, sum of per-car peaks, single train, constant SE; Eq. (6) with both SE models | `analysis.baselines`, `analysis.n_max_table` | `baselines.csv`, `n_max.csv` |
-| R3-5 Results are screening estimates | Every parameter typed `standard`, `declared` or `case`; sensitivity of the main result to the declared ones | `config/default.yaml`, `analysis.sensitivity` | Fig. 11 |
+| R3-5 Results are screening estimates | Every parameter typed `standard`, `declared` or `case`; sensitivity of the main result to the declared ones, and of the station result to the number of station users | `config/default.yaml`, `analysis.sensitivity`, `analysis.station_sensitivity` | Fig. 11, `station_sensitivity.csv` |

@@ -317,3 +317,21 @@ def sensitivity(cfg, kin, scenario="S2", n_runs=40, m=3000) -> list[dict]:
                      "swing": abs(vals[1] - vals[0])})
     rows.sort(key=lambda r: -r["swing"])
     return rows
+
+
+def station_sensitivity(cfg, train, scenarios_=("S4", "S5"), factors=(0.8, 1.0, 1.2),
+                        m=3000) -> list[dict]:
+    """Vary the number of active station users at the boarding peak in the
+    station-cell scenarios; same train traffic and random numbers per case."""
+    n0 = cfg.cell.station_users_peak
+    rows = []
+    for key in scenarios_:
+        for f in factors:
+            n = int(round(n0 * f))
+            r = scenarios.run_scenario(cfg, key, train, m=m) if f == 1.0 else \
+                scenarios.run_scenario(_cfg(cfg, cell__station_users_peak=n), key, train, m=m)
+            rows.append({"scenario": key, "factor": f, "station_users_peak": n,
+                         "rho_dl_mean": float(np.mean(r.rho_dl)),
+                         "rho_dl_p95": float(np.percentile(r.rho_dl, 95)),
+                         "p_overload_dl": float(np.mean(r.rho_dl > 1))})
+    return rows

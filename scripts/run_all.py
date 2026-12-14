@@ -97,6 +97,8 @@ def main(quick: bool = False) -> None:
 
     sens = A.sensitivity(cfg, kin, "S2", n_runs=20 if quick else 60, m=1500 if quick else 6000)
     pd.DataFrame(sens).to_csv(OUT / "sensitivity.csv", index=False)
+    st = A.station_sensitivity(cfg, tr, m=m)
+    pd.DataFrame(st).to_csv(OUT / "station_sensitivity.csv", index=False)
 
     agg = A.aggregation_levels(cfg, tr)
     meta = {

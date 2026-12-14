@@ -80,6 +80,7 @@ def main(quick: bool = False) -> None:
     pd.DataFrame(A.delay_validation(cfg, n_pkts=60_000 if quick else 400_000)).to_csv(
         OUT / "delay_validation.csv", index=False)
     pd.DataFrame(A.cv_vs_users(cfg)).to_csv(OUT / "clt_check.csv", index=False)
+    pd.DataFrame(A.wifi_cap_sweep(cfg, kin, n_runs=n_runs)).to_csv(OUT / "wifi_cap.csv", index=False)
 
     sp = A.se_vs_speed(cfg, m=80 if quick else 400)
     pd.DataFrame(sp).to_csv(OUT / "se_vs_speed.csv", index=False)

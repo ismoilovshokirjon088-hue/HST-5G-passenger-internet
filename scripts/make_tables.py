@@ -45,7 +45,7 @@ def main():
     td = td.pivot_table(index="pattern", columns="scenario", values="max_rho_p95")
     (TAB / "table_tdd.md").write_text(md(td.reset_index()))
 
-    for name in ("n_max", "meeting", "cctv_limit", "sensitivity", "delay_validation", "scenario_sources"):
+    for name in ("n_max", "meeting", "cctv_limit", "sensitivity", "delay_validation", "scenario_sources", "wifi_cap"):
         (TAB / f"table_{name}.md").write_text(md(pd.read_csv(DATA / f"{name}.csv"), ".3f"))
     print("tables written to", TAB)
 

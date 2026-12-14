@@ -20,7 +20,7 @@ train:
   n_seats:         {value: 389,  unit: "-",   kind: case, basis: "Case-study HST configuration"}
   seats_per_wagon: {value: [36, 58, 58, 58, 58, 58, 63], unit: "-", kind: declared, basis: "Split of 389 seats over 7 cars (first car business class)"}
   load_factor:     {value: 0.85, unit: "-",   kind: declared, basis: "Mean seat occupancy between stops"}
-  wifi_cap_mbps:   {value: 300,  unit: "Mbit/s", kind: declared, basis: "Effective MAC throughput of one Wi-Fi 6 AP per car (illustrative); swept 50-400"}
+  wifi_cap_mbps:   {value: 300,  unit: "Mbit/s", kind: declared, basis: "Effective MAC throughput of one Wi-Fi 6 AP per car (illustrative); swept 25-300 in results/data/wifi_cap.csv"}
   cctv_ul_mbps:    {value: 8.0,  unit: "Mbit/s", kind: declared, basis: "Onboard CCTV uplink: 4 streams x 2 Mbit/s per train (operational railway traffic)"}
   telemetry_mbps:  {value: [0.5, 0.5], unit: "Mbit/s", kind: declared, basis: "Train telemetry/operational data [DL, UL]"}
 

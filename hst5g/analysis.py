@@ -39,6 +39,26 @@ def aggregation_levels(cfg, tr: traffic.TrainTraffic, q: float = 95) -> dict:
     }
 
 
+def wifi_cap_sweep(cfg, kin, caps=(25, 50, 75, 100, 150, 300), n_runs=None) -> list[dict]:
+    """Effect of the per-car Wi-Fi capacity (the wagon-level bottleneck of Eq. 2).
+
+    Same seed for every capacity, so only the cap differs between rows.
+    """
+    rows = []
+    for cap in caps:
+        c = _cfg(cfg, train__wifi_cap_mbps=float(cap))
+        tr = traffic.simulate_train(c, kin, n_runs=n_runs)
+        off = tr.wagon_dl_off + tr.wagon_ul_off
+        rows.append({"wifi_cap_mbps": cap,
+                     "car_offered_p95_mbps": float(np.percentile(off, 95)),
+                     "car_offered_max_mbps": float(off.max()),
+                     "share_car_minutes_limited": float(tr.wifi_limited_share),
+                     "train_dl_offered_p95": float(np.percentile(tr.train_dl_offered, 95)),
+                     "train_dl_delivered_p95": float(np.percentile(tr.train_dl, 95)),
+                     "dl_lost_share": float(1 - tr.wagon_dl_del.sum() / tr.wagon_dl_off.sum())})
+    return rows
+
+
 def cv_vs_users(cfg, n_users=(1, 5, 20, 50, 100, 200, 400), m=20_000, seed=3) -> dict:
     """Coefficient of variation of the sum of n i.i.d. user rates (CLT: ~1/sqrt(n))."""
     rng = np.random.default_rng(seed)

@@ -7,7 +7,7 @@ train,n_wagons,7,-,case,Case-study HST configuration
 train,n_seats,389,-,case,Case-study HST configuration
 train,seats_per_wagon,"[36, 58, 58, 58, 58, 58, 63]",-,declared,Split of 389 seats over 7 cars (first car business class)
 train,load_factor,0.85,-,declared,Mean seat occupancy between stops
-train,wifi_cap_mbps,300,Mbit/s,declared,Effective MAC throughput of one Wi-Fi 6 AP per car (illustrative); swept 50-400
+train,wifi_cap_mbps,300,Mbit/s,declared,Effective MAC throughput of one Wi-Fi 6 AP per car (illustrative); swept 25-300 in results/data/wifi_cap.csv
 train,cctv_ul_mbps,8.0,Mbit/s,declared,Onboard CCTV uplink: 4 streams x 2 Mbit/s per train (operational railway traffic)
 train,telemetry_mbps,"[0.5, 0.5]",Mbit/s,declared,"Train telemetry/operational data [DL, UL]"
 journey,duration_min,451,min,case,"Tashkent 07:00 to Khiva 14:31, Jaloliddin Manguberdi service (launch report, Spot.uz, 5 May 2026)"

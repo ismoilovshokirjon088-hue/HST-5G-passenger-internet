@@ -1,0 +1,15 @@
+# Round-1 reviewer comments and where the code addresses them
+
+| Comment | What changed in the model | Code | Output |
+|---|---|---|---|
+| R1-1 Advantage of the wagon level | Each car is a Wi-Fi bottleneck (min of demand and AP capacity) and car sizes differ; the car level gives the per-car demand and the multiplexing gain from cars to train | `traffic.simulate_train`, `traffic.multiplexing_gain`, `analysis.aggregation_levels` | Fig. 5(b), `summary.json` (`aggregation`) |
+| R1-2, R2-4 Figure 5 rescaling and novelty | No rescaling and no hand-placed dips: occupancy changes at declared stops, sessions follow a Markov chain, 200 runs give P5–P95 bands | `traffic.py`, `corridor.py` | Fig. 5, `single_train.npz` |
+| R1-3, R2-2, R2-3 Speed, Doppler, propagation | SINR from TR 38.901 path loss, shadowing, interference, Doppler ICI and handover interruption; SE from the TS 38.214 CQI table; SE per source and per environment | `channel.py`, `linkmodel.py`, `analysis.se_vs_speed`, `analysis.se_vs_position` | Fig. 7, `se_vs_speed.csv` |
+| R1-4, R2-1 Bandwidth, TDD, SE justification and other configurations | Bandwidth, carrier frequency, ISD and track offset from TR 38.913; SE computed, not inferred from results; TDD patterns compared; one-at-a-time sensitivity | `config/default.yaml`, `analysis.tdd_tradeoff`, `analysis.sensitivity` | Fig. 8(c), Fig. 11, `tdd_tradeoff.csv`, `sensitivity.csv` |
+| R1-5, R3-4 Uplink and QoS | ρ_UL with the UL TDD share, UL power limit and CCTV; queueing delay and TDD alignment for DL and UL; CCTV rate at which UL saturates | `scenarios.py`, `delay.py`, `analysis.cctv_limit` | Fig. 8(b), Fig. 10, `scenarios.csv`, `cctv_limit.csv` |
+| R1-6 Passenger activity and demand | All passenger parameters are explicit, typed `declared`, and exported to the parameter table | `config/default.yaml` (`passenger`) | `parameters.csv`, `table_parameters.md` |
+| R2-5, R2-6 Delay of aggregation and of load-to-resource translation | P-K (exact for Poisson) and Kingman delay at the resource rate left to the traffic, checked by a discrete-event simulation; backlog when a second train enters a loaded cell | `delay.py`, `analysis.delay_validation`, `analysis.meeting` | Fig. 10, `delay_validation.csv`, `meeting.csv` |
+| R2-7 Sources of Eqs. (1)–(3) | Equations implemented as written; their basis is given in the module docstrings and tested (conservation, CLT) | `traffic.py`, `tests/test_laws.py` | — |
+| R2-8 RadioPlanner settings | Not used; the radio layer is fully specified by the parameter file | — | — |
+| R2-9, R2-10, R3-3 Novelty and quantitative comparison | Four baseline dimensioning rules evaluated on the same scenarios: per-seat static, sum of per-car peaks, single train, constant SE; Eq. (6) with both SE models | `analysis.baselines`, `analysis.n_max_table` | `baselines.csv`, `n_max.csv` |
+| R3-5 Results are screening estimates | Every parameter typed `standard`, `declared` or `case`; sensitivity of the main result to the declared ones | `config/default.yaml`, `analysis.sensitivity` | Fig. 11 |

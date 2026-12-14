@@ -1,0 +1,33 @@
+{
+  "quick": false,
+  "n_runs": 200,
+  "cell_samples": 20000,
+  "seed": 2026,
+  "runtime_s": 67.4,
+  "state_shares": {
+    "stationary": 0.03333333333333333,
+    "departing": 0.008869179600886918,
+    "accelerating": 0.0075018477457501846,
+    "cruising": 0.9339246119733925,
+    "decelerating": 0.0075018477457501846,
+    "arriving": 0.008869179600886918
+  },
+  "aggregation": {
+    "per_user_p95_mbps": 3.298176242241513,
+    "per_seat_static_mbps": 1282.9905582319484,
+    "sum_wagon_peaks_mbps": 239.23640255491105,
+    "train_p95_mbps": 212.19524054831786,
+    "train_mean_mbps": 137.5128124841579,
+    "gain_wagon_to_train": 1.1300981634507137,
+    "wifi_limited_share": 0.0
+  },
+  "train_dl_journey_mean": 137.5128124841579,
+  "train_dl_mean_profile_min": 72.37373161082272,
+  "train_dl_mean_profile_max": 206.85101230421998,
+  "train_ul_journey_mean": 23.838441359091988,
+  "journey_rho_dl_mean": 0.3983827629112533,
+  "journey_rho_dl_p95": 0.640976784448273,
+  "journey_rho_ul_mean": 0.12351491499334138,
+  "journey_rho_ul_p95": 0.1862513555652187,
+  "journey_share_rho_dl_gt_0_8": 0.011042128603104212
+}

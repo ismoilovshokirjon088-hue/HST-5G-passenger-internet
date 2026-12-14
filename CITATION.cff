@@ -1,12 +1,13 @@
 cff-version: 1.2.0
 message: >-
-  If you use this code or the data it generates, please cite both the
-  manuscript below and this repository.
+  If you use this code or the data it generates, please cite the manuscript
+  below and this repository.
 title: >-
-  Code and data companion: Hierarchical Traffic Aggregation and
-  Radio-Resource Utilization Model for Passenger Internet on High-Speed
-  Trains in 5G And Beyond Networks
+  HST-5G passenger Internet: code and data for "Hierarchical Traffic
+  Aggregation and Radio-Resource Utilization Model for Passenger Internet on
+  High-Speed Trains in 5G Networks"
 type: software
+repository-code: "https://github.com/ismoilovshokirjon088-hue/HST-5G-passenger-internet"
 authors:
   - family-names: Kurbanov
     given-names: Janibek F.
@@ -23,8 +24,10 @@ authors:
 preferred-citation:
   type: article
   title: >-
-    Hierarchical Traffic Aggregation and Radio-Resource Utilization Model
-    for Passenger Internet on High-Speed Trains in 5G And Beyond Networks
+    Hierarchical Traffic Aggregation and Radio-Resource Utilization Model for
+    Passenger Internet on High-Speed Trains in 5G Networks
+  journal: "Telecom"
+  status: submitted
   authors:
     - family-names: Kurbanov
       given-names: Janibek F.
@@ -38,10 +41,3 @@ preferred-citation:
       given-names: Young Im
     - family-names: Nasimov
       given-names: Rashid
-  status: "in-review"  # update to 'published' + add journal/volume/DOI once accepted
-notes: >-
-  This repository provides an open, documented, re-runnable Python
-  reimplementation of Equations (1)-(7) of the manuscript, used to
-  regenerate Figures 5-7 without digitizing plot images. It is a new,
-  declared substitute for the original (lost) MATLAB simulation records,
-  not a recovery of them. See README.md for the full scope disclaimer.

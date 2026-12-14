@@ -103,7 +103,7 @@ def fig5():
     a.legend(h1 + h2, l1 + l2, loc="upper right", ncol=3, frameon=False)
     a.set_title("(c) Train-to-ground offered traffic (delivered by car Wi-Fi, plus CCTV and telemetry)", loc="left")
     clock_axis(a, t)
-    a.set_xlabel("Time of day (modelled timeline)")
+    a.set_xlabel("Time of day (modeled timeline)")
     handles = [plt.Rectangle((0, 0), 1, 1, color=ENV_COL[e]) for e in ENVIRONMENTS]
     fig.legend(handles, ENVIRONMENTS, loc="lower center", ncol=5, frameon=False, bbox_to_anchor=(0.5, -0.02))
     fig.subplots_adjust(hspace=0.35, bottom=0.1)
@@ -177,7 +177,7 @@ def fig8():
                fmt="none", ecolor="k", capsize=2, lw=0.7)
     a.axhline(1, color="k", lw=0.6)
     a.set_xticks(x, keys)
-    a.set_ylabel(r"DL utilisation $\rho_{DL}$")
+    a.set_ylabel(r"DL utilization $\rho_{DL}$")
     a.legend(frameon=False, fontsize=6, loc="upper left")
     a.set_title("(a) Downlink", loc="left")
     a = ax[1]
@@ -187,7 +187,7 @@ def fig8():
     a.axhline(1, color="k", lw=0.6)
     a.set_ylim(0, max(1.05, a.get_ylim()[1]))
     a.set_xticks(x, keys)
-    a.set_ylabel(r"UL utilisation $\rho_{UL}$")
+    a.set_ylabel(r"UL utilization $\rho_{UL}$")
     a.set_title("(b) Uplink (DDDSU)", loc="left")
     a = ax[2]
     pats = list(dict.fromkeys(td["pattern"]))
@@ -213,8 +213,8 @@ def fig9():
         a.fill_between(t, d[f"rho_{k}_p5"], d[f"rho_{k}_p95"], color=col, alpha=0.25, lw=0)
         a.plot(t, d[f"rho_{k}_mean"], color=col, lw=1, label=f"$\\rho_{{{lab}}}$ mean (band: P5–P95)")
     a.axhline(0.8, color="k", lw=0.6, ls="--", label="Planning target 0.8")
-    a.set_ylabel("Utilisation of the serving cell")
-    a.set_xlabel("Time of day (modelled timeline)")
+    a.set_ylabel("Utilization of the serving cell")
+    a.set_xlabel("Time of day (modeled timeline)")
     clock_axis(a, t)
     h, lab = a.get_legend_handles_labels()
     h += [plt.Rectangle((0, 0), 1, 1, color=ENV_COL[e]) for e in ENVIRONMENTS]
@@ -235,7 +235,7 @@ def fig10():
         a.plot(s.rho, s.wq_des_ms * 1e3, mk, ms=3, color=a.lines[-1].get_color(), mfc="none",
                label=f"$c_a^2$={ca2}: discrete-event simulation")
     a.set_yscale("log")
-    a.set_xlabel(r"Utilisation $\rho$")
+    a.set_xlabel(r"Utilization $\rho$")
     a.set_ylabel(r"Mean queueing delay ($\mu$s) at 300 Mbit/s")
     a.legend(frameon=False, fontsize=5.5)
     a.set_title("(a) Queueing delay: formula vs simulation", loc="left")
@@ -262,7 +262,9 @@ def fig11():
     a.barh(y, s.rho_low - base, left=base, color=C["ul"], label="Low value")
     a.barh(y, s.rho_high - base, left=base, color=C["dl"], label="High value")
     a.axvline(base, color="k", lw=0.6)
-    a.set_yticks(y, s.label)
+    lab = (s.label.str.replace("Neighbour", "Neighbor").str.replace("+/-", "\u00b1", regex=False)
+           .str.replace("x10", "\u00d710", regex=False))
+    a.set_yticks(y, lab)
     a.set_xlabel(r"Mean $\rho_{DL}$, two HSTs in a line cell (S2)")
     a.legend(frameon=False, fontsize=6, loc="lower right")
     fig.tight_layout()

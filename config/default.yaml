@@ -25,9 +25,9 @@ train:
   telemetry_mbps:  {value: [0.5, 0.5], unit: "Mbit/s", kind: declared, basis: "Train telemetry/operational data [DL, UL]"}
 
 journey:
-  duration_min:    {value: 451,  unit: "min", kind: case, basis: "Tashkent 07:00 to Khiva 14:31, Jaloliddin Manguberdi service (operator launch announcement, Kun.uz, 5 May 2026)"}
+  duration_min:    {value: 451,  unit: "min", kind: case, basis: "Tashkent 07:00 to Khiva 14:31, Jaloliddin Manguberdi service (launch report, Spot.uz, 5 May 2026)"}
   start_clock_min: {value: 420,  unit: "min", kind: case, basis: "07:00 departure"}
-  route_km:        {value: 1022, unit: "km",  kind: case, basis: "Tashkent-Khiva route length reported for the service (Kun.uz, 5 May 2026); the speed profile below integrates to 1023.5 km"}
+  route_km:        {value: 1022, unit: "km",  kind: case, basis: "Tashkent-Khiva route length reported for the service (Spot.uz, 5 May 2026); the speed profile below integrates to 1023.5 km"}
   accel_ms2:       {value: 0.4,  unit: "m/s^2", kind: declared, basis: "Traction/braking rate used to build acceleration/deceleration states"}
   # cruise segments: [start_min, end_min, cruise_kmh, environment]
   # legs (approx.): Tashkent-Samarkand 344 km, Samarkand-Bukhara 256 km, Bukhara-Urgench 392 km, Urgench-Khiva 30 km
@@ -122,7 +122,7 @@ cell:
   platform_offset_m: {value: 125, unit: "m", kind: declared, basis: "Dwelling train within this distance of the station site"}
   crossing_points: {value: 40,   unit: "-", kind: declared, basis: "Positions per cell crossing for the time-averaged HST link"}
   n_samples:       {value: 20000, unit: "-", kind: declared, basis: "Monte Carlo snapshots per cell scenario"}
-  se_reference:    {value: 3.15, unit: "bit/s/Hz", kind: case, basis: "Constant DL spectral efficiency of the submitted version (kept only for comparison)"}
+  se_reference:    {value: 3.15, unit: "bit/s/Hz", kind: case, basis: "Constant DL spectral efficiency of a fixed-SE baseline (kept only for comparison)"}
 
 queue:
   imix_bytes:      {value: [40, 576, 1500], unit: "byte", kind: standard, basis: "Simple IMIX packet sizes (RFC 6985)"}

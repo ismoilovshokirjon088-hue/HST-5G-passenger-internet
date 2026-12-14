@@ -145,7 +145,7 @@ def fig7():
         q = p[term]
         a.fill_between(p["y_m"], q[0], q[2], color=col, alpha=0.2, lw=0)
         a.plot(p["y_m"], q[1], color=col, lw=1, label=lab + " (median, P10–P90)")
-    a.axhline(3.15, color=C["ref"], ls="--", lw=0.8, label="Constant SE of the submitted version")
+    a.axhline(3.15, color=C["ref"], ls="--", lw=0.8, label="Constant SE, 3.15 bit/s/Hz")
     a.set_xlabel("Position along the track from the serving site (m)")
     a.set_ylabel("DL spectral efficiency (bit/s/Hz)")
     a.legend(frameon=False, fontsize=6, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1)

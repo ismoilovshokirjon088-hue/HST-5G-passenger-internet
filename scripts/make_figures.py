@@ -70,6 +70,7 @@ def fig5():
     a.plot(t, d["active_mean"], color=C["dl"], lw=1, label="Active users, mean")
     a.plot(t, d["occupied_mean"], color="k", lw=0.8, ls="--", label="Occupied seats, mean")
     a.set_ylabel("Users per train")
+    a.set_ylim(0, 420)
     a.legend(loc="upper right", ncol=3, frameon=False)
     n_runs = json.loads((DATA / "summary.json").read_text())["n_runs"]
     a.set_title(f"(a) Occupied seats and active Internet users ({n_runs} Monte Carlo runs)", loc="left")
@@ -187,7 +188,7 @@ def fig8():
     a.set_ylim(0, max(1.05, a.get_ylim()[1]))
     a.set_xticks(x, keys)
     a.set_ylabel(r"UL utilisation $\rho_{UL}$")
-    a.set_title("(b) Uplink, DDDSU (mean, whisker P95)", loc="left")
+    a.set_title("(b) Uplink (DDDSU)", loc="left")
     a = ax[2]
     pats = list(dict.fromkeys(td["pattern"]))
     wbar = 0.8 / len(pats)

@@ -88,7 +88,7 @@ def fig4():
         box(ax, x, y, w, h, t, ls, i)
         if i:
             arrow(ax, x - g + 0.001, y + h / 2, x - 0.001, y + h / 2)
-    ax.text(0.5, 0.07, "Open-source Python; one command (scripts/run_all.py) rebuilds every number,\n"
+    ax.text(0.5, 0.07, "Open-source Python: run_all.py, make_figures.py and make_tables.py rebuild every number,\n"
             "figure and table of Section 3 from the configuration file (seed 2026).",
             ha="center", va="center", fontsize=6.5, style="italic")
     save(fig, "Figure4_workflow")

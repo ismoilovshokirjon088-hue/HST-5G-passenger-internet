@@ -88,6 +88,7 @@ python -m pip install -r requirements.txt
 python -m pytest -q                 # 22 checks of laws and standard formulas
 python scripts/run_all.py           # full study, about 1 min  (--quick for a smoke test)
 python scripts/make_figures.py      # results/figures (PNG 600 dpi + PDF)
+python scripts/make_schematics.py   # schematic Figures 3 and 4
 python scripts/make_tables.py       # results/tables (Markdown)
 ```
 
@@ -107,7 +108,7 @@ outputs are reproducible on the same library versions.
 | `hst5g/scenarios.py` | Serving-cell scenarios S1–S5 built from sources (Eq. 3) |
 | `hst5g/delay.py` | P-K and Kingman delay, TDD alignment, discrete-event check |
 | `hst5g/analysis.py` | Baselines, speed effect, TDD trade-off, journey ρ(t), train meeting, Eq. 6, sensitivity |
-| `scripts/` | `run_all.py`, `make_figures.py`, `make_tables.py` |
+| `scripts/` | `run_all.py`, `make_figures.py`, `make_schematics.py`, `make_tables.py` |
 | `tests/` | Checks: CLT, P-K vs simulation, Little, Kingman, Shannon bound, Doppler, TDD, Eqs. 4–6, TS 38.306 peak rate, TR 38.901, Monte Carlo convergence |
 | `results/` | Generated data, figures and tables of the reference run |
 | `docs/assumptions.md` | Modelling assumptions and their limits |

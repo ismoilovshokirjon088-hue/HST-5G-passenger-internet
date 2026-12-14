@@ -7,10 +7,11 @@
 | train | wifi_cap_mbps | 300 | Mbit/s | declared | Effective MAC throughput of one Wi-Fi 6 AP per car (illustrative); swept 50-400 |
 | train | cctv_ul_mbps | 8.0 | Mbit/s | declared | Onboard CCTV uplink: 4 streams x 2 Mbit/s per train (operational railway traffic) |
 | train | telemetry_mbps | [0.5, 0.5] | Mbit/s | declared | Train telemetry/operational data [DL, UL] |
-| journey | duration_min | 451 | min | case | 07:00-14:31 modelled timeline (not a verified timetable) |
+| journey | duration_min | 451 | min | case | Tashkent 07:00 to Khiva 14:31, Jaloliddin Manguberdi service (operator launch announcement, Kun.uz, 5 May 2026) |
 | journey | start_clock_min | 420 | min | case | 07:00 departure |
+| journey | route_km | 1022 | km | case | Tashkent-Khiva route length reported for the service (Kun.uz, 5 May 2026); the speed profile below integrates to 1023.5 km |
 | journey | accel_ms2 | 0.4 | m/s^2 | declared | Traction/braking rate used to build acceleration/deceleration states |
-| journey | segments | [[0, 25, 150, 'urban'], [25, 80, 180, 'open'], [80, 88, 0, 'station'], [88, 150, 230, 'desert'], [150, 240, 216, 'desert'], [240, 300, 160, 'mountain'], [300, 308, 0, 'station'], [308, 430, 230, 'desert'], [430, 451, 150, 'urban']] | - | case | Speed set {150,160,180,216,230} km/h of the case study; environments urban/open/desert/mountain; stop times illustrative |
+| journey | segments | [[0, 10, 120, 'urban'], [10, 50, 216, 'open'], [50, 92, 140, 'mountain'], [92, 120, 160, 'open'], [120, 128, 100, 'urban'], [128, 133, 0, 'station'], [133, 143, 120, 'urban'], [143, 215, 180, 'desert'], [215, 225, 150, 'urban'], [225, 230, 0, 'station'], [230, 240, 120, 'urban'], [240, 408, 125, 'desert'], [408, 420, 120, 'urban'], [420, 425, 0, 'station'], [425, 451, 70, 'urban']] | - | case | Stops at Samarkand, Bukhara and Urgench as announced for the service; departure and arrival times from the timetable; intermediate times, leg lengths and segment speeds are modelling assumptions chosen so the profile integrates to the 1022 km route length |
 | journey | stop_alight | 0.35 | - | declared | Share of passengers alighting at an intermediate stop |
 | journey | stop_board | 0.2 | - | declared | Share of seats newly occupied at an intermediate stop |
 | passenger | activity_peak | 0.5 | - | declared | Peak share of seated passengers with an active Internet session |

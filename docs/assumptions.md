@@ -10,7 +10,7 @@ Each parameter in `config/default.yaml` is typed:
 
 * Per-user DL and UL rates are log-normal (mean 1.25 / 0.14 Mbit/s, CV 0.9 / 1.0) with AR(1) correlation of 0.8 per minute. These are declared values, not measured traces.
 * Internet sessions switch on and off as a two-state Markov chain whose stationary probability follows the activity profile (floor 0.30, peak 0.50, 90-min ramp after departure, x0.6 during a stop). The chain has lag-1 correlation equal to the AR(1) value.
-* Occupancy (85 %) changes only at the two intermediate stops (35 % alight, 20 % board).
+* Occupancy (85 %) changes only at the three intermediate stops (Samarkand, Bukhara, Urgench) (35 % alight, 20 % board).
 * Self-similar (long-range dependent) traffic, as measured in packet networks (Leland et al., 1994), is not represented at minute scale; the Kingman term with c_a^2 > 1 is the first-order allowance for burstiness at packet scale.
 
 ## Radio

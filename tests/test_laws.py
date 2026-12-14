@@ -71,7 +71,9 @@ def test_kinematics(cfg, kin):
     shares = corridor.state_shares(kin)
     assert sum(shares.values()) == pytest.approx(1.0)
     assert all(shares[s] > 0 for s in corridor.STATES)
-    assert len(kin.stop_minutes) == 2
+    assert len(kin.stop_minutes) == 3
+    route_km = kin.x_m[-1] / 1000
+    assert abs(route_km - cfg.journey.route_km) / cfg.journey.route_km < 0.01   # profile matches route length
 
 
 # ------------------------------------------------------------------ radio

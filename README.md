@@ -26,7 +26,9 @@ passenger ──► car (Wi-Fi) ──► train (relay/TAU) ──► serving ce
    follows a declared activity profile. Per-user DL/UL rates are log-normal
    with AR(1) time correlation. Cars sum their users and are capped by the car
    Wi-Fi capacity. The train adds CCTV and telemetry. 200 runs give P5–P95 bands.
-2. **Kinematics.** A 1-s speed profile with finite traction and braking gives
+2. **Kinematics.** The Tashkent–Khiva service (07:00–14:31, 1022 km, stops at
+   Samarkand, Bukhara and Urgench) is modelled by a 1-s speed profile that
+   integrates to the route length. Finite traction and braking give
    the six operating states (stationary, departing, accelerating, cruising,
    decelerating, arriving) and the radio environment of every second.
 3. **Radio.** Sites along the track (3GPP TR 38.913 high-speed-train layout,
@@ -54,11 +56,11 @@ passenger ──► car (Wi-Fi) ──► train (relay/TAU) ──► serving ce
 
 | Scenario | DL offered, mean (Mbit/s) | Cell DL SE (bit/s/Hz) | ρ_DL mean (P95) | ρ_DL with constant SE 3.15 | ρ_UL P95 |
 |---|---|---|---|---|---|
-| S1 one HST, line cell | 174 | 3.36 | 0.35 (0.50) | 0.37 | 0.16 |
-| S2 two HSTs, line cell | 310 | 3.48 | 0.60 (0.79) | 0.66 | 0.24 |
-| S3 HST + conventional train | 402 | 2.51 | 1.08 (1.36) | 0.86 | 0.67 |
-| S4 HST at a station peak | 262 | 2.20 | 0.80 (1.46) | 0.56 | 0.37 |
-| S5 two HSTs at a station peak | 397 | 2.34 | 1.14 (1.87) | 0.85 | 0.45 |
+| S1 one HST, line cell | 175 | 3.37 | 0.35 (0.53) | 0.37 | 0.16 |
+| S2 two HSTs, line cell | 313 | 3.48 | 0.60 (0.84) | 0.67 | 0.25 |
+| S3 HST + conventional train | 405 | 2.52 | 1.08 (1.37) | 0.87 | 0.67 |
+| S4 HST at a station peak | 263 | 2.20 | 0.80 (1.48) | 0.56 | 0.37 |
+| S5 two HSTs at a station peak | 400 | 2.34 | 1.15 (1.85) | 0.85 | 0.46 |
 
 * A train relay (TAU) is much more spectrum-efficient than the same passengers
   on handsets inside the cars. A constant SE slightly overstates the load in
@@ -70,10 +72,10 @@ passenger ──► car (Wi-Fi) ──► train (relay/TAU) ──► serving ce
   frequency-offset tracking (10 % residual) the SE loss is below 0.3 % at
   500 km/h; without tracking it is 8 % at 350 km/h (`se_vs_speed.csv`).
 * Two HSTs meeting in a line cell cause no backlog. A second HST passing a
-  dwelling one at a station peak creates a backlog that drains in 16–47 s at
+  dwelling one at a station peak creates a backlog that drains in 19–54 s at
   P95 load (`meeting.csv`).
-* Static per-seat dimensioning overstates the train demand 6.6 times; summing
-  per-car peaks overstates the train P95 by 17 % (multiplexing gain).
+* Static per-seat dimensioning overstates the train demand 6.0 times; summing
+  per-car peaks overstates the train P95 by 13 % (multiplexing gain).
 
 These are model results under the declared parameters, not field
 measurements. Parameters marked `declared` are varied in the sensitivity

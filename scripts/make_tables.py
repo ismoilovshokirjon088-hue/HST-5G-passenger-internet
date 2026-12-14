@@ -54,7 +54,7 @@ def main():
     tab = fr.merge(piv, on="pattern").sort_values("alpha_dl", ascending=False)
     (TAB / "table_tdd.md").write_text(md(tab, ".3f"))
 
-    for name in ("n_max", "meeting", "cctv_limit", "sensitivity", "delay_validation", "scenario_sources", "wifi_cap"):
+    for name in ("n_max", "meeting", "cctv_limit", "sensitivity", "station_sensitivity", "delay_validation", "scenario_sources", "wifi_cap"):
         (TAB / f"table_{name}.md").write_text(md(pd.read_csv(DATA / f"{name}.csv"), ".3f"))
     print("tables written to", TAB)
 
